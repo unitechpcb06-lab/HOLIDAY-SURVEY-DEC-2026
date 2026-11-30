@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบสำรวจการเข้างาน 4–7 ธ.ค. · UNITECH PCB</title>
+<style>
+:root{--bg:#f1f9f3;--card:#fff;--ink:#1f3b2b;--mut:#5f7d6b;--g:#b9e4c6;--g2:#3f9d63;--soft:#e3f4e8;--line:#cfe8d7;--err:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#16231b;--card:#1f3127;--ink:#e6f5eb;--mut:#a7c4b2;--g:#2f6b45;--g2:#6fcf93;--soft:#27402f;--line:#33503d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Sarabun","Noto Sans Thai","Noto Sans Myanmar",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#app{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:2px 0 6px}h2{font-size:16px;margin:8px 0}
+.hd{background:linear-gradient(135deg,var(--g),var(--soft));border-radius:16px;padding:16px;margin-bottom:12px}
+.hd p{margin:2px 0;color:var(--mut)}
+.co{font-size:12px;letter-spacing:.5px;color:var(--mut);margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card p{margin:4px 0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--g);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g2);outline-offset:1px}
+button{font:inherit;background:var(--g2);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+button.g{background:var(--soft);color:var(--ink);border:1px solid var(--g)}
+button:disabled{opacity:.6;cursor:wait}
+.idrow{display:flex;gap:8px}.idrow input{flex:1}
+.info{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.info span{color:var(--mut)}
+.day{padding:10px 0;border-bottom:1px dashed var(--line)}
+.day:last-of-type{border-bottom:0}
+.day b{display:block}.day small{color:var(--mut);display:block;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;background:var(--soft);border:1px solid var(--g);border-radius:20px;padding:0 8px;margin-left:6px;color:var(--g2)}
+.msg{min-height:1.4em;margin-top:8px}.msg.e{color:var(--err)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ok{font-size:40px;text-align:center;margin:0}
+.lnk{background:none;border:0;color:var(--g2);padding:0;text-decoration:underline;font-size:14px}
+</style></head><body><div id="app"></div>
+<script>
+/* ===== ตั้งค่า: วาง Web app URL ของ Apps Script ที่นี่ ===== */
+const API='https://script.google.com/macros/s/AKfycby84WLNxZ-omrtg_BjU_9vp0ZNuinTTe3N7oNDujQ_MvyvjjOtcTRA0PtfzNHiLwasksQ/exec';
+
+const $=s=>document.querySelector(s);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=(th,zh,my)=>`${th}<br><small>${zh}</small><br><small>${my}</small>`;
+const DAYS=[
+  {d:'2026-12-04',th:'ศุกร์ 4 ธ.ค. 2569',zh:'12/4（五）',my:'ဒီဇင်ဘာ ၄ (သောကြာ)'},
+  {d:'2026-12-05',th:'เสาร์ 5 ธ.ค. 2569',zh:'12/5（六）',my:'ဒီဇင်ဘာ ၅ (စနေ)',tag:'วันพ่อแห่งชาติ · 泰國父親節'},
+  {d:'2026-12-06',th:'อาทิตย์ 6 ธ.ค. 2569',zh:'12/6（日）',my:'ဒီဇင်ဘာ ၆ (တနင်္ဂနွေ)'},
+  {d:'2026-12-07',th:'จันทร์ 7 ธ.ค. 2569',zh:'12/7（一）',my:'ဒီဇင်ဘာ ၇ (တနင်္လာ)'}
+];
+const OPT={
+  work:['มาทำงานปกติ','正常出勤','ပုံမှန်အလုပ်လာမည်'],
+  ot:['ประสงค์มาทำงานในวันหยุด','願意於假日出勤','အားလပ်ရက်တွင် အလုပ်လာလိုပါသည်'],
+  off:['ไม่ประสงค์มาทำงาน (หยุดตามวันหยุด)','不願出勤（休假日休息）','အလုပ်မလာလိုပါ (အားလပ်ရက်နားမည်)'],
+  weekly:['วันหยุดประจำสัปดาห์','例假日','အပတ်စဉ်ရက်ပိတ်'],
+  annual:['ลาพักร้อน','特別休假','နှစ်ပတ်လည်ခွင့်'],
+  personal:['ลากิจ','事假','ကိစ္စရှိခွင့်'],
+  unpaid:['ลาไม่รับค่าจ้าง','無薪假','လစာမဲ့ခွင့်']
+};
+const lab=k=>OPT[k]?OPT[k].join(' / '):'';
+let EMP=null,OLD={},REM='',LAST='';
+
+async function api(b){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});
+  return r.json();
+}
+const M=(h,e)=>{const m=$('#msg');if(m){m.innerHTML=h;m.className='msg'+(e?' e':'')}};
+
+function shell(inner){
+  $('#app').innerHTML=`<div class="hd"><p class="co">UNITECH PCB (THAILAND) CO., LTD.</p>
+  <h1>🌿 แบบสำรวจการเข้างานและความประสงค์ทำงานวันหยุด</h1>
+  <p>假日出勤意願調查 · အားလပ်ရက် အလုပ်ဆင်းလိုမှု စစ်တမ်း</p>
+  <p>📅 4–7 ธ.ค. 2569 (2026) · 12/4–12/7 · ဒီဇင်ဘာ ၄–၇</p></div>${inner}`;
+}
+
+function start(){
+  shell(`<div class="card"><p>บริษัทขอสำรวจความประสงค์ในการเข้างานช่วงวันที่ 4–7 ธันวาคม 2569 เพื่อใช้วางแผนกำลังคนในแต่ละแผนกและแต่ละกะ กรุณาเลือกให้ตรงกับความประสงค์จริงของท่าน</p>
+  <p><small>公司調查12月4日至7日的出勤意願，用於各部門及各班別的人力規劃，請依實際意願填寫。</small></p>
+  <p><small>ဌာနနှင့် အဆိုင်းအလိုက် လူအင်အားစီစဉ်ရန် ဒီဇင်ဘာ ၄ မှ ၇ ရက်အထိ အလုပ်ဆင်းလိုမှုကို မေးမြန်းခြင်းဖြစ်ပါသည်။ မိမိ၏ ဆန္ဒအမှန်အတိုင်း ရွေးချယ်ပေးပါ။</small></p></div>
+  <div class="card"><h2>${T('กรอกรหัสพนักงาน','請輸入員工編號','ဝန်ထမ်းကုဒ် ထည့်ပါ')}</h2>
+  <div class="idrow"><input id="eid" inputmode="numeric" placeholder="Employee ID" autocomplete="off"><button id="nx">ถัดไป →</button></div>
+  <p id="msg" class="msg"></p></div>`);
+  $('#nx').onclick=look;$('#eid').onkeydown=e=>{if(e.key==='Enter')look()};$('#eid').focus();
+}
+
+async function look(){
+  const id=$('#eid').value.trim().replace(/\s+/g,'').toUpperCase();
+  if(!id){M(T('กรุณากรอกรหัสพนักงาน','請輸入員工編號','ဝန်ထမ်းကုဒ် ထည့်ပါ'),1);return}
+  $('#nx').disabled=true;M('⏳ กำลังค้นหา... 查詢中...');
+  try{
+    const j=await api({action:'lookup',id});
+    if(!j.ok){M(T('ไม่พบรหัสพนักงานนี้ กรุณาตรวจสอบอีกครั้ง หรือติดต่อฝ่าย HR','查無此員工編號，請再確認或洽人資','ဝန်ထမ်းကုဒ် မတွေ့ပါ၊ ပြန်စစ်ပါ သို့မဟုတ် HR ကို ဆက်သွယ်ပါ'),1);$('#nx').disabled=false;return}
+    EMP=j.emp;OLD=j.days||{};REM=j.remark||'';LAST=j.last||'';form();
+  }catch(e){M(T('เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่','連線失敗，請重試','ချိတ်ဆက်မရပါ၊ ပြန်ကြိုးစားပါ'),1);$('#nx').disabled=false}
+}
+
+function info(){
+  return `<div class="info"><span>รหัส 編號</span><b>${E(EMP.id)}</b><span>ชื่อ 姓名</span><b>${E(EMP.name)}</b>
+  <span>แผนก 部門</span><div>${E(EMP.dept)}${EMP.section&&EMP.section!=='-'?' · '+E(EMP.section):''}</div><span>กะ 班別</span><div>${E(EMP.shift)}</div></div>`;
+}
+
+function form(){
+  const opts=v=>`<option value="">— เลือก / 請選擇 / ရွေးချယ်ပါ —</option>`+Object.keys(OPT).map(k=>`<option value="${k}"${v===k?' selected':''}>${E(lab(k))}</option>`).join('');
+  shell(`<div class="card">${info()}
+  ${LAST?`<p class="msg">✏️ ท่านเคยบันทึกแล้วเมื่อ ${E(LAST)} — แก้ไขได้ · 已填寫過，可修改 · ပြင်ဆင်နိုင်ပါသည်</p>`:''}
+  <h2>${T('เลือกความประสงค์ในแต่ละวัน','請選擇每日出勤意願','နေ့အလိုက် ရွေးချယ်ပါ')}</h2>
+  ${DAYS.map((x,i)=>`<div class="day"><b>${x.th}${x.tag?`<span class="tag">${x.tag}</span>`:''}</b><small>${x.zh} · ${x.my}</small>
+   <select data-d="${x.d}">${opts(OLD[x.d]||'')}</select>
+   ${i===0?'<button class="lnk" id="all" type="button">↧ ใช้คำตอบนี้กับทุกวัน · 套用至全部日期 · နေ့အားလုံးသို့ ကူးမည်</button>':''}</div>`).join('')}
+  <h2 style="margin-top:12px">หมายเหตุ (ถ้ามี) <small>備註 · မှတ်ချက်</small></h2>
+  <textarea id="rm" rows="2" maxlength="300" placeholder="เช่น เหตุผลการลา / 例：請假原因">${E(REM)}</textarea>
+  <div class="btns"><button id="sv">💾 บันทึก · 保存 · သိမ်းမည်</button><button class="g" id="bk">← เปลี่ยนรหัส</button></div>
+  <p id="msg" class="msg"></p></div>`);
+  $('#all').onclick=()=>{const v=$('select[data-d]').value;if(!v)return;document.querySelectorAll('select[data-d]').forEach(s=>s.value=v)};
+  $('#bk').onclick=start;$('#sv').onclick=save;
+}
+
+async function save(){
+  const days={};let miss=0;
+  document.querySelectorAll('select[data-d]').forEach(s=>{days[s.dataset.d]=s.value;if(!s.value){miss=1;s.style.borderColor='var(--err)'}else s.style.borderColor=''});
+  if(miss){M(T('กรุณาเลือกให้ครบทุกวัน','請選擇每一天','နေ့တိုင်းကို ရွေးချယ်ပါ'),1);return}
+  const remark=$('#rm').value.trim();
+  $('#sv').disabled=true;M('⏳ กำลังบันทึก... 保存中...');
+  try{
+    const j=await api({action:'save',id:EMP.id,days,remark});
+    if(!j.ok)throw 0;
+    OLD=days;REM=remark;LAST=j.last||'';done();
+  }catch(e){$('#sv').disabled=false;M(T('บันทึกไม่สำเร็จ กรุณาลองใหม่','保存失敗，請重試','သိမ်းမရပါ၊ ပြန်ကြိုးစားပါ'),1)}
+}
+
+function done(){
+  shell(`<div class="card"><p class="ok">✅</p><h2 style="text-align:center">${T('บันทึกเรียบร้อย ขอบคุณค่ะ','已保存，謝謝！','သိမ်းဆည်းပြီးပါပြီ၊ ကျေးဇူးတင်ပါသည်')}</h2>
+  ${info()}<div class="sum">${DAYS.map(x=>`<div><span>${x.th}</span><b>${E(OPT[OLD[x.d]][0])}</b></div>`).join('')}${REM?`<div><span>หมายเหตุ</span><span>${E(REM)}</span></div>`:''}</div>
+  <p class="msg">🕒 ${E(LAST)} · หากต้องการเปลี่ยนแปลง กรอกรหัสใหม่เพื่อแก้ไขได้ · 如需更改可重新輸入編號修改 · ပြင်လိုပါက ကုဒ်ပြန်ထည့်ပါ</p>
+  <div class="btns"><button class="g" id="ed">✏️ แก้ไข · 修改</button><button class="g" id="nw">🔁 กรอกรหัสอื่น · 其他員工</button></div></div>`);
+  $('#ed').onclick=form;$('#nw').onclick=start;
+}
+
+start();
+</script></body></html>

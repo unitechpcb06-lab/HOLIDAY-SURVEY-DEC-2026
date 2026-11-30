@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR / Management · Holiday Survey 4–7 Dec · UNITECH PCB</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#fff5f8;--card:#fff;--ink:#4a2a35;--mut:#8a6a76;--pk:#f7b6cc;--pk2:#d9628f;--soft:#fde7ef;--line:#f3d3de;--c1:#d9628f;--c2:#f4a9c3;--c3:#ddd3d7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 "Sarabun","Noto Sans Thai",system-ui,sans-serif}
+#app{max-width:1280px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:2px 0}h2{font-size:16px;margin:14px 0 6px}h2 small{color:var(--mut);font-weight:400}
+.hd{background:linear-gradient(135deg,var(--pk),var(--soft));border-radius:16px;padding:14px 16px;margin:10px 0 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
+.hd p{margin:0;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--pk);border-radius:10px;padding:7px 10px;max-width:100%}
+button{font:inherit;background:var(--pk2);color:#fff;border:0;border-radius:10px;padding:7px 14px;cursor:pointer;margin:3px 3px 3px 0}
+button.g{background:var(--soft);color:var(--ink);border:1px solid var(--pk)}
+button.on{background:var(--pk2);color:#fff;border:1px solid var(--pk2)}
+.nav button{font-size:13.5px}
+.flt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flt label{font-size:12px;color:var(--mut);display:flex;flex-direction:column}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.kp b{display:block;font-size:24px;color:var(--pk2)}.kp small{display:block}
+.kp .ck{cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px}
+.sc{overflow-x:auto;margin-bottom:10px;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space:nowrap}
+th{background:var(--soft);position:sticky;top:0}
+td:first-child{text-align:left}
+tr.tot td{font-weight:700;background:#fff0f5}
+td small{color:var(--mut)}
+a.ck{color:var(--pk2);font-weight:600;cursor:pointer;text-decoration:none;border-bottom:1px dotted var(--pk2)}
+a.ck:hover{background:var(--soft)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin:4px 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.bars{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 10px;align-items:center;font-size:13px;margin:6px 0 10px}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.bar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;min-width:0;overflow:hidden}
+.bar .s1{background:var(--c1)}.bar .s2{background:var(--c2);color:var(--ink)}.bar .s3{background:var(--c3);color:var(--ink)}
+.muted{color:var(--mut);font-size:12.5px}
+#md{position:fixed;inset:0;background:rgba(60,20,35,.35);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:9}
+#md .box{background:var(--card);border-radius:14px;max-width:1100px;width:100%;max-height:90vh;display:flex;flex-direction:column;padding:12px}
+#md .bd{overflow:auto}
+#md2{position:fixed;inset:0;background:rgba(60,20,35,.35);display:none;align-items:flex-start;justify-content:center;padding:5vh 10px;z-index:9}
+#md2 .box{background:var(--card);border-radius:14px;max-width:760px;width:100%;padding:14px;max-height:90vh;overflow:auto}
+button.d{background:#fff;color:#c0392b;border:1px solid #c0392b}button.s{padding:3px 9px;font-size:12.5px}
+.msg{min-height:1.3em}.msg.e{color:#c0392b}.msg.o{color:#2e8b57}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.grid label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pill{display:inline-block;background:var(--soft);border:1px solid var(--pk);border-radius:20px;padding:1px 10px;margin:2px;font-size:12.5px}
+tr.off td{color:#b9a3ab;text-decoration:line-through}.mg td{text-align:left}
+.login{max-width:360px;margin:60px auto;text-align:center}
+.login input{width:100%;margin:6px 0}
+</style></head><body><div id="app"></div><div id="md"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="mdt" style="margin:4px 0"></h2><div><button id="mdx" class="g">⬇ Excel</button><button id="mdc">✕</button></div></div><div class="bd" id="mdb"></div></div></div><div id="md2"><div class="box" id="m2b"></div></div>
+<script>
+/* ===== ตั้งค่า: วาง Web app URL ของ Apps Script ที่นี่ ===== */
+const API='https://script.google.com/macros/s/AKfycby84WLNxZ-omrtg_BjU_9vp0ZNuinTTe3N7oNDujQ_MvyvjjOtcTRA0PtfzNHiLwasksQ/exec';
+
+const $=s=>document.querySelector(s);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DAYS=[
+  {d:'2026-12-04',l:'4 Dec (Fri)',th:'ศ. 4 ธ.ค.',zh:'12/4 五'},
+  {d:'2026-12-05',l:'5 Dec (Sat)',th:'ส. 5 ธ.ค.',zh:'12/5 六'},
+  {d:'2026-12-06',l:'6 Dec (Sun)',th:'อา. 6 ธ.ค.',zh:'12/6 日'},
+  {d:'2026-12-07',l:'7 Dec (Mon)',th:'จ. 7 ธ.ค.',zh:'12/7 一'}
+];
+const DL=d=>{const x=DAYS.find(y=>y.d===d);return x?`${x.l} ${x.th}`:d};
+const OPT={
+  work:{en:'Normal work',th:'มาทำงานปกติ',zh:'正常出勤',g:'work'},
+  ot:{en:'Holiday work',th:'ประสงค์ทำงานวันหยุด',zh:'假日出勤',g:'work'},
+  off:{en:'Not working',th:'ไม่ประสงค์มาทำงาน',zh:'不出勤',g:'off'},
+  weekly:{en:'Weekly day off',th:'วันหยุดประจำสัปดาห์',zh:'例假日',g:'off'},
+  annual:{en:'Annual leave',th:'ลาพักร้อน',zh:'特別休假',g:'off'},
+  personal:{en:'Personal leave',th:'ลากิจ',zh:'事假',g:'off'},
+  unpaid:{en:'Unpaid leave',th:'ลาไม่รับค่าจ้าง',zh:'無薪假',g:'off'}
+};
+const OL=k=>OPT[k]?`${OPT[k].th} (${OPT[k].en})`:'';
+const LEAVE=['off','weekly','annual','personal','unpaid'];
+const TABS=[
+  ['daily','Daily Workforce Summary','สรุปรายวัน · 每日人力'],
+  ['shift','Shift Summary','สรุปตามกะ · 班別'],
+  ['dl','DL / IDL Summary','ทางตรง/ทางอ้อม · 直接/間接'],
+  ['tx','Type × Shift','ประเภท × กะ · 類別×班別'],
+  ['dept','Department Summary','สรุปตามแผนก · 部門'],
+  ['work','Working Breakdown','รูปแบบการเข้างาน · 出勤明細'],
+  ['leave','Leave Type Breakdown','ประเภทการลา/หยุด · 假別'],
+  ['pend','Pending / Not Submitted','ยังไม่ตอบ · 未回覆'],
+  ['all','All Responses','ข้อมูลทั้งหมด · 全部資料']
+];
+let ALL=[],mode='dash',roster=[],resp={},F={date:'ALL',dept:'',sg:'',shift:'',dl:'',et:'',q:''},tab='daily',L=[],PW='',timer=null,updated='',lastTables=[];
+try{PW=sessionStorage.getItem('uth_pw')||''}catch(e){}
+
+async function api(b){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});return r.json()}
+async function load(){
+  try{const j=await api({action:'admin',pw:PW});if(!j.ok)return false;
+    ALL=j.roster;roster=ALL.filter(r=>r.active!=='N');resp={};j.responses.forEach(x=>resp[x.id]=x);
+    updated=new Date().toLocaleTimeString('en-GB');return true}catch(e){return false}
+}
+const nav=()=>`<div class="nav"><button class="${mode==='dash'?'on':'g'}" data-mode="dash">📊 Dashboard · รีพอร์ต</button><button class="${mode==='manage'?'on':'g'}" data-mode="manage">🗂 จัดการข้อมูล · Manage</button><button class="g" onclick="window.open('index.html')">📝 หน้าแบบสำรวจ Survey</button><button class="g" id="lo">🔓 ออกจากระบบ</button></div>`;
+function navBind(){document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;draw()});
+  $('#lo').onclick=()=>{try{sessionStorage.removeItem('uth_pw')}catch(e){}clearInterval(timer);timer=null;PW='';mode='dash';boot()}}
+
+async function boot(){
+  if(PW&&await load()){draw();if(!timer)timer=setInterval(async()=>{if(await load()){const a=document.activeElement;if(mode==='dash'&&!(a&&/INPUT|SELECT/.test(a.tagName))&&$('#md').style.display!=='flex')draw();else{const u=$('#upd');if(u)u.textContent=updated}}},30000);return}
+  PW='';
+  $('#app').innerHTML=`<div class="card login"><h2>🔒 HR / Management Dashboard</h2><p class="muted">Holiday Attendance Survey 4–7 Dec 2026</p><input id="pw" type="password" placeholder="Admin Access Code"><button id="go" style="width:100%">เข้าสู่ระบบ · 登入</button><p id="msg" class="muted"></p></div>`;
+  const go=async()=>{PW=$('#pw').value;$('#msg').textContent='⏳ ...';if(await load()){try{sessionStorage.setItem('uth_pw',PW)}catch(e){}boot()}else{PW='';$('#msg').textContent='❌ รหัสไม่ถูกต้อง · Wrong code'}};
+  $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};$('#pw').focus();
+}
+
+/* ---------- data helpers ---------- */
+const st=(r,d)=>(resp[r.id]&&resp[r.id].days&&resp[r.id].days[d])||'';
+const cat=(r,d)=>{const v=st(r,d);return !v?'pend':OPT[v]?OPT[v].g:'pend'};
+const sel=()=>F.date==='ALL'?DAYS.map(x=>x.d):[F.date];
+const uniq=a=>[...new Set(a)].filter(x=>x!==''&&x!=null).sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
+function filtered(){
+  const q=F.q.toLowerCase();
+  return roster.filter(r=>(!F.dept||r.dept===F.dept)&&(!F.sg||r.shiftGroup===F.sg)&&(!F.shift||r.shift===F.shift)&&(!F.dl||r.dlidl===F.dl)&&(!F.et||r.empType===F.et)&&(!q||(r.id+' '+r.name).toLowerCase().includes(q)));
+}
+const pct=(n,b)=>b?Math.round(n/b*1000)/10:0;
+function C(list,title,base){L.push({ids:list.map(r=>r.id),title});return {v:list.length,p:base!=null?pct(list.length,base):null,l:L.length-1}}
+const cellH=c=>c&&typeof c==='object'?(c.l!=null?`<a class="ck" data-l="${c.l}">${c.v}</a>`:c.v)+(c.p!=null?` <small>${c.p}%</small>`:''):E(c);
+
+/* ---------- report builders ---------- */
+function pivot(fn,label,R){
+  const S=sel(),keys=uniq(R.map(fn)),one=S.length===1;
+  const head=one?[label,'Employees 人數','Working ทำงาน','Not working ไม่ทำงาน','Pending ยังไม่ตอบ']
+                :[label,'Employees 人數','Responded ตอบแล้ว',...S.map(d=>'Working '+DL(d)),'Pending ยังไม่ตอบ'];
+  const row=(name,g)=>{
+    const out=[name,C(g,name+' · Employees')];
+    if(one){const d=S[0];['work','off','pend'].forEach((k,i)=>out.push(C(g.filter(r=>cat(r,d)===k),`${name} · ${DL(d)} · ${['Working','Not working','Pending'][i]}`,g.length)))}
+    else{out.push(C(g.filter(r=>resp[r.id]),name+' · Responded',g.length));S.forEach(d=>out.push(C(g.filter(r=>cat(r,d)==='work'),`${name} · ${DL(d)} · Working`,g.length)));out.push(C(g.filter(r=>!resp[r.id]),name+' · Pending',g.length))}
+    return out};
+  const rows=keys.map(k=>row(k,R.filter(r=>fn(r)===k)));rows.push(row('Total 合計',R));
+  return {head,rows,tot:true};
+}
+function stackBars(items){ // items:[{name,a,b,c}]
+  return `<div class="legend"><span><i style="background:var(--c1)"></i>ทำงาน Working</span><span><i style="background:var(--c2)"></i>ไม่ทำงาน/ลา Not working</span><span><i style="background:var(--c3)"></i>ยังไม่ตอบ Pending</span></div><div class="bars">`+
+  items.map(x=>{const t=x.a+x.b+x.c||1,w=n=>n/t*100;return `<div>${E(x.name)}</div><div class="bar">${[['s1',x.a],['s2',x.b],['s3',x.c]].map(([c,n])=>n?`<span class="${c}" style="width:${w(n)}%">${w(n)>=7?n+' ('+Math.round(w(n))+'%)':''}</span>`:'').join('')}</div>`}).join('')+'</div>';
+}
+function hBars(items,unit){const mx=Math.max(1,...items.map(x=>x.v));return `<div class="bars">`+items.map(x=>`<div>${E(x.name)}</div><div class="bar" style="background:none"><span class="s1" style="width:${Math.max(x.v/mx*100,0.5)}%;justify-content:flex-start;padding-left:6px">${x.v}${unit||''}</span></div>`).join('')+'</div>'}
+
+function build(R){
+  L=[];const S=sel(),out=[],N=R.length;
+  const add=(t,zh,x,note)=>out.push({t,zh,...x,note});
+  if(tab==='daily'){
+    const rows=S.map(d=>[DL(d),C(R,DL(d)+' · Employees'),C(R.filter(r=>resp[r.id]),DL(d)+' · Responded',N),
+      C(R.filter(r=>cat(r,d)==='work'),DL(d)+' · Working',N),C(R.filter(r=>cat(r,d)==='off'),DL(d)+' · Not working',N),C(R.filter(r=>cat(r,d)==='pend'),DL(d)+' · Pending',N)]);
+    out.push({html:'<h2>Daily overview <small>ภาพรวมรายวัน</small></h2>'+stackBars(S.map(d=>({name:DL(d),a:R.filter(r=>cat(r,d)==='work').length,b:R.filter(r=>cat(r,d)==='off').length,c:R.filter(r=>cat(r,d)==='pend').length})))});
+    add('Daily Workforce Summary','每日人力彙總',{head:['Date 日期','Employees 人數','Responded ตอบแล้ว','Working ทำงาน','Not working ไม่ทำงาน','Pending ยังไม่ตอบ'],rows},'% = ของจำนวนพนักงานทั้งหมดในตัวกรอง');
+    add('Status by Day','每日狀態明細',{head:['Date 日期',...Object.keys(OPT).map(k=>OPT[k].th+' '+OPT[k].zh),'Pending ยังไม่ตอบ'],
+      rows:S.map(d=>[DL(d),...Object.keys(OPT).map(k=>C(R.filter(r=>st(r,d)===k),`${DL(d)} · ${OL(k)}`,N)),C(R.filter(r=>cat(r,d)==='pend'),DL(d)+' · Pending',N)])});
+  }
+  if(tab==='shift'){
+    add('Shift Group Summary','班別彙總',pivot(r=>r.shiftGroup||'-','Shift group กะ',R));
+    add('Shift Detail','班別組明細',pivot(r=>r.shift||'-','Shift กะการทำงาน',R));
+  }
+  if(tab==='dl'){
+    out.push({html:'<h2>DL / IDL <small>'+(S.length===1?DL(S[0]):'All days (avg. working)')+'</small></h2>'+stackBars(uniq(R.map(r=>r.dlidl)).map(k=>{const g=R.filter(r=>r.dlidl===k);let a=0,b=0,c=0;S.forEach(d=>g.forEach(r=>{const x=cat(r,d);x==='work'?a++:x==='off'?b++:c++}));const n=S.length;return {name:k,a:Math.round(a/n),b:Math.round(b/n),c:Math.round(c/n)}}))});
+    add('DL / IDL Summary','直接/間接人員',pivot(r=>r.dlidl||'-','DL / IDL',R));
+    add('Employee Type Summary','員工類別',pivot(r=>r.empType||'-','Employee type ประเภท',R));
+  }
+  if(tab==='tx'){
+    add('DL / IDL × Shift Group','類別×班別',pivot(r=>(r.dlidl||'-')+' × '+(r.shiftGroup||'-'),'Type × Shift',R));
+    add('Employee Type × Shift Group','員工類別×班別',pivot(r=>(r.empType||'-')+' × '+(r.shiftGroup||'-'),'Emp. type × Shift',R));
+    add('DL / IDL × Shift (detail)','類別×班別組',pivot(r=>(r.dlidl||'-')+' × '+(r.shift||'-'),'Type × Shift detail',R));
+  }
+  if(tab==='dept'){
+    const ds=uniq(R.map(r=>r.dept));
+    if(S.length===1)out.push({html:`<h2>Working % by department <small>${DL(S[0])} · % ทำงานต่อพนักงานในแผนก</small></h2>`+hBars(ds.map(p=>{const g=R.filter(r=>r.dept===p);return {name:p,v:pct(g.filter(r=>cat(r,S[0])==='work').length,g.length)}}).sort((a,b)=>b.v-a.v),'%')});
+    else out.push({html:`<h2>Response rate by department <small>% ตอบแบบสำรวจ (เลือกวันที่เพื่อดู % ทำงาน)</small></h2>`+hBars(ds.map(p=>{const g=R.filter(r=>r.dept===p);return {name:p,v:pct(g.filter(r=>resp[r.id]).length,g.length)}}).sort((a,b)=>a.v-b.v),'%')});
+    add('Department Summary','部門彙總',pivot(r=>r.dept||'-','Department แผนก',R));
+    add('Section Summary','站別/課別',pivot(r=>(r.dept||'-')+' / '+(r.section||'-'),'Department / Section',R));
+  }
+  if(tab==='work'){
+    add('Working Breakdown','出勤明細',{head:['Date 日期','Employees 人數','มาทำงานปกติ Normal work','ทำงานวันหยุด Holiday work','รวมทำงาน Total working','ไม่ทำงาน Not working','ยังไม่ตอบ Pending'],
+      rows:S.map(d=>[DL(d),N,C(R.filter(r=>st(r,d)==='work'),DL(d)+' · Normal work',N),C(R.filter(r=>st(r,d)==='ot'),DL(d)+' · Holiday work',N),C(R.filter(r=>cat(r,d)==='work'),DL(d)+' · Total working',N),C(R.filter(r=>cat(r,d)==='off'),DL(d)+' · Not working',N),C(R.filter(r=>cat(r,d)==='pend'),DL(d)+' · Pending',N)])});
+    add('Working days per employee','出勤天數分布',{head:['Working days จำนวนวันที่มาทำงาน','Employees 人數'],rows:[0,1,2,3,4].filter(n=>n<=S.length).map(n=>[n+' วัน / days',C(R.filter(r=>resp[r.id]&&S.filter(d=>cat(r,d)==='work').length===n),`Working ${n} day(s)`,R.filter(r=>resp[r.id]).length)])},'% = ของผู้ตอบแบบสำรวจ');
+    const W=R.filter(r=>S.some(d=>cat(r,d)==='work'));
+    add('Employees working','出勤名單 (✓=ปกติ ★=วันหยุด)',{head:['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL',...S.map(DL),'Days ทำงาน'],
+      rows:W.map(r=>[r.id,r.name,r.dept,r.section,r.shift,r.dlidl,...S.map(d=>st(r,d)==='work'?'✓':st(r,d)==='ot'?'★':''),S.filter(d=>cat(r,d)==='work').length])});
+  }
+  if(tab==='leave'){
+    const tot=LEAVE.map(k=>({name:OPT[k].th,v:S.reduce((a,d)=>a+R.filter(r=>st(r,d)===k).length,0)}));
+    out.push({html:'<h2>Leave / day-off (person-days) <small>คน-วัน</small></h2>'+hBars(tot)});
+    const rows=LEAVE.map(k=>[`${OPT[k].th} · ${OPT[k].en} · ${OPT[k].zh}`,...S.map(d=>C(R.filter(r=>st(r,d)===k),`${DL(d)} · ${OL(k)}`,N)),S.reduce((a,d)=>a+R.filter(r=>st(r,d)===k).length,0)]);
+    rows.push(['Total 合計',...S.map(d=>C(R.filter(r=>cat(r,d)==='off'),DL(d)+' · All not working',N)),S.reduce((a,d)=>a+R.filter(r=>cat(r,d)==='off').length,0)]);
+    add('Leave Type Breakdown','假別明細',{head:['Type ประเภท',...S.map(DL),'Person-days คน-วัน'],rows,tot:true});
+    const ds=uniq(R.map(r=>r.dept));
+    const r2=ds.map(p=>{const g=R.filter(r=>r.dept===p);return [p,...LEAVE.map(k=>{const ids=g.filter(r=>S.some(d=>st(r,d)===k));const c=C(ids,`${p} · ${OL(k)}`);c.v=S.reduce((a,d)=>a+g.filter(r=>st(r,d)===k).length,0);return c})]});
+    r2.push(['Total 合計',...LEAVE.map(k=>S.reduce((a,d)=>a+R.filter(r=>st(r,d)===k).length,0))]);
+    add('Leave × Department (person-days)','假別×部門',{head:['Department แผนก',...LEAVE.map(k=>OPT[k].th)],rows:r2,tot:true},'คลิกตัวเลขเพื่อดูรายชื่อ (ตัวเลข = คน-วัน)');
+  }
+  if(tab==='pend'){
+    const P=R.filter(r=>!resp[r.id]);
+    add('Pending by Department','未回覆×部門',{head:['Department แผนก','Employees 人數','Pending ยังไม่ตอบ'],rows:[...uniq(R.map(r=>r.dept)).map(p=>{const g=R.filter(r=>r.dept===p);return [p,g.length,C(g.filter(r=>!resp[r.id]),p+' · Pending',g.length)]}).filter(x=>x[2].v),['Total 合計',N,C(P,'All pending',N)]],tot:true});
+    add(`Not Submitted (${P.length})`,'未回覆名單',{head:['Emp. ID 編號','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Employee type'],rows:P.map(r=>[r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType])});
+  }
+  if(tab==='all'){
+    add('All Responses','全部資料',{head:['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Type',...DAYS.map(x=>x.l),'Status','Last update','Remark'],
+      rows:R.map(r=>{const x=resp[r.id];return [r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType,...DAYS.map(y=>x?OPT[x.days[y.d]]?.th||'':''),x?'Submitted':'Pending',x?x.last:'',x?x.remark:'']})});
+  }
+  return out;
+}
+const tbl=x=>`<div class="sc"><table><tr>${x.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${x.rows.map((r,i)=>`<tr${x.tot&&i===x.rows.length-1?' class="tot"':''}>${r.map(c=>`<td>${cellH(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${x.head.length}">No data 無資料</td></tr>`}</table></div>`;
+
+/* ---------- draw ---------- */
+function draw(){
+  if(mode==='manage'){drawManage();return}
+  const R=filtered(),S=sel(),N=R.length,ans=R.filter(r=>resp[r.id]),P=R.filter(r=>!resp[r.id]);
+  const blocks=build(R);lastTables=blocks.filter(b=>b.head);
+  const kL=[];const kc=(list,t)=>{L.push({ids:list.map(r=>r.id),title:t});return L.length-1};
+  let kp=`<div class="ck" data-l="${kc(R,'All employees')}"><b>${N}</b>พนักงานทั้งหมด<small>Employees 員工數</small></div>
+  <div class="ck" data-l="${kc(ans,'Responded')}"><b>${ans.length}</b>ตอบแล้ว ${pct(ans.length,N)}%<small>Responded 已回覆</small></div>
+  <div class="ck" data-l="${kc(P,'Pending')}"><b>${P.length}</b>ยังไม่ตอบ ${pct(P.length,N)}%<small>Pending 未回覆</small></div>`;
+  if(S.length===1){const d=S[0],w=R.filter(r=>cat(r,d)==='work'),o=R.filter(r=>cat(r,d)==='off');
+    kp+=`<div class="ck" data-l="${kc(w,DL(d)+' · Working')}"><b>${w.length}</b>ทำงาน ${pct(w.length,N)}%<small>Working ${DL(d)}</small></div><div class="ck" data-l="${kc(o,DL(d)+' · Not working')}"><b>${o.length}</b>ไม่ทำงาน ${pct(o.length,N)}%<small>Not working</small></div>`}
+  const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${E(x)}</option>`).join('');
+  const shifts=uniq(roster.filter(r=>!F.sg||r.shiftGroup===F.sg).map(r=>r.shift));
+  $('#app').innerHTML=nav()+`<div class="hd"><div><h1>🌸 Holiday Attendance Dashboard · 假日出勤看板</h1><p>แบบสำรวจการเข้างาน 4–7 ธ.ค. 2569 · UNITECH PCB (Thailand)</p></div><p class="muted">🔄 อัปเดตอัตโนมัติทุก 30 วินาที · ล่าสุด <b id="upd">${updated}</b> <button class="g" id="rf">↻</button></p></div>
+  <div class="card"><div class="flt" style="margin-bottom:8px"><b>📅 วันที่:</b>${[['ALL','ทั้ง 4 วัน All']].concat(DAYS.map(x=>[x.d,x.l+' '+x.th])).map(([v,t])=>`<button class="${F.date===v?'on':'g'}" data-dt="${v}">${t}</button>`).join('')}</div>
+  <div class="flt"><label>แผนก Department<select id="f_dept">${opt(uniq(roster.map(r=>r.dept)),F.dept,'ทุกแผนก All')}</select></label>
+  <label>กลุ่มกะ Shift group<select id="f_sg">${opt(uniq(roster.map(r=>r.shiftGroup)),F.sg,'ทุกกลุ่ม All')}</select></label>
+  <label>กะ Shift<select id="f_shift">${opt(shifts,F.shift,'ทุกกะ All')}</select></label>
+  <label>DL / IDL<select id="f_dl">${opt(uniq(roster.map(r=>r.dlidl)),F.dl,'ทั้งหมด All')}</select></label>
+  <label>ประเภทพนักงาน Type<select id="f_et">${opt(uniq(roster.map(r=>r.empType)),F.et,'ทั้งหมด All')}</select></label>
+  <label>ค้นหา Search<input id="f_q" placeholder="ID / ชื่อ" value="${E(F.q)}"></label>
+  <label>&nbsp;<span><button class="g" id="clr">ล้างตัวกรอง</button><button id="ex">⬇ Export Excel</button></span></label></div></div>
+  <div class="kp">${kp}</div>
+  <div class="tabs">${TABS.map(([k,a,b])=>`<button class="${k===tab?'on':'g'}" data-tb="${k}">${a}<br><small>${b}</small></button>`).join('')}</div>
+  <div class="card">${blocks.map(b=>b.html||`<h2>${E(b.t)} <small>${E(b.zh)}</small></h2>${b.note?`<p class="muted">${E(b.note)}</p>`:''}${tbl(b)}`).join('')}<p class="muted">💡 คลิกตัวเลขสีชมพูเพื่อดูรายชื่อพนักงาน · 點擊數字查看名單</p></div>`;
+  document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{F.date=b.dataset.dt;draw()});
+  document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tab=b.dataset.tb;draw()});
+  [['dept','f_dept'],['sg','f_sg'],['shift','f_shift'],['dl','f_dl'],['et','f_et']].forEach(([k,id])=>$('#'+id).onchange=e=>{F[k]=e.target.value;if(k==='sg')F.shift='';draw()});
+  $('#f_q').onchange=e=>{F.q=e.target.value.trim();draw()};
+  $('#clr').onclick=()=>{F={date:F.date,dept:'',sg:'',shift:'',dl:'',et:'',q:''};draw()};
+  $('#rf').onclick=async()=>{if(await load())draw()};
+  $('#ex').onclick=exportAll;
+  navBind();
+  document.querySelectorAll('[data-l]').forEach(a=>a.onclick=()=>openList(+a.dataset.l));
+}
+
+/* ---------- drill-down ---------- */
+let mdRows=null,mdTitle='';
+function listRows(ids){const set=new Set(ids);return roster.filter(r=>set.has(r.id)).map(r=>{const x=resp[r.id];return [r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType,...DAYS.map(y=>x?OPT[x.days[y.d]]?.th||'':'—'),x?x.last:'Pending',x?x.remark:'']})}
+const LH=['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Type',...DAYS.map(x=>x.l),'Last update','Remark'];
+function openList(i){
+  const it=L[i];if(!it)return;mdTitle=it.title;mdRows=listRows(it.ids);
+  $('#mdt').textContent=`${it.title} — ${mdRows.length} คน`;
+  $('#mdb').innerHTML=tbl({head:LH,rows:mdRows});$('#md').style.display='flex';
+}
+$('#mdc').onclick=()=>$('#md').style.display='none';
+$('#md').onclick=e=>{if(e.target.id==='md')$('#md').style.display='none'};
+$('#mdx').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[mdTitle],LH,...mdRows]),'List');XLSX.writeFile(wb,'List_'+mdTitle.replace(/[^\w฀-๿]+/g,'_').slice(0,60)+'.xlsx')};
+
+/* ---------- Excel export ---------- */
+function aoa(x){ // expand % into separate column
+  const pc=x.head.map((_,j)=>x.rows.some(r=>r[j]&&typeof r[j]==='object'&&r[j].p!=null));
+  const h=[];x.head.forEach((t,j)=>{h.push(t);if(pc[j])h.push(t+' %')});
+  return [h,...x.rows.map(r=>{const o=[];r.forEach((c,j)=>{o.push(c&&typeof c==='object'?c.v:c);if(pc[j])o.push(c&&typeof c==='object'&&c.p!=null?c.p/100:'')});return o})];
+}
+function exportAll(){
+  if(typeof XLSX==='undefined'){alert('โหลดไลบรารี Excel ไม่สำเร็จ กรุณารีเฟรช');return}
+  const wb=XLSX.utils.book_new(),add=(n,a,cols)=>{const ws=XLSX.utils.aoa_to_sheet(a);if(cols)ws['!cols']=cols;XLSX.utils.book_append_sheet(wb,ws,n.replace(/[\\\/?*\[\]:]/g,'-').slice(0,31))};
+  // 1) All data (ทุกคน ไม่ขึ้นกับตัวกรอง)
+  const H=['Employee ID','Employee Name','Department Code','Department','Section','Position','Employee Type','DL / IDL','Shift Code','Shift','Shift Group',...DAYS.map(x=>x.l+' 2026'),'Leave Type (ประเภทการลา/หยุด)','Remark','Submission Status','First Submission','Submission Date / Time','Edit Count','Updated By'];
+  const all=roster.map(r=>{const x=resp[r.id];
+    const lv=x?DAYS.filter(y=>LEAVE.includes(x.days[y.d])).map(y=>y.d.slice(8)+'/12 '+OPT[x.days[y.d]].en).join('; '):'';
+    return [r.id,r.name,r.deptCode,r.dept,r.section,r.position,r.empType,r.dlidl,r.shiftCode,r.shift,r.shiftGroup,...DAYS.map(y=>x?OL(x.days[y.d]):''),lv,x?x.remark:'',x?'Submitted':'Pending',x?x.first:'',x?x.last:'',x?x.edits:'',x?x.by:'']});
+  add('All Data',[H,...all],H.map((h,i)=>({wch:i===1||i===3||i===9?28:i>=11&&i<=14?24:14})));
+  // 2) each report with current filters
+  const keep=tab,R=filtered(),info=[`Filters: date=${F.date==='ALL'?'4–7 Dec':DL(F.date)}; dept=${F.dept||'All'}; shift group=${F.sg||'All'}; shift=${F.shift||'All'}; DL/IDL=${F.dl||'All'}; type=${F.et||'All'}`];
+  TABS.filter(t=>t[0]!=='all').forEach(([k,name])=>{tab=k;const bl=build(R).filter(b=>b.head);const a=[[name],info,[]];bl.forEach(b=>{a.push([b.t+' '+b.zh],...aoa(b),[])});add(name,a)});
+  tab=keep;draw();
+  const ts=new Date(),p=n=>String(n).padStart(2,'0');
+  XLSX.writeFile(wb,`Holiday_Survey_4-7Dec2026_${ts.getFullYear()}${p(ts.getMonth()+1)}${p(ts.getDate())}_${p(ts.getHours())}${p(ts.getMinutes())}.xlsx`);
+}
+
+/* ================= MANAGE (จัดการข้อมูล) ================= */
+const K=['id','name','deptCode','dept','section','position','empType','dlidl','shiftCode','shift','shiftGroup','active'];
+const KH=['EmpID','Name','DeptCode','Department','Section','Position','EmpType','DL_IDL','ShiftCode','Shift','ShiftGroup','Active'];
+const KL=['รหัสพนักงาน','ชื่อ-สกุล','รหัสแผนก','แผนก','Section/สถานี','ตำแหน่ง','ประเภทพนักงาน','DL / IDL','รหัสกะ','กะการทำงาน','กลุ่มกะ','Active (Y/N)'];
+let mtab='emp',q='',parsed=null;
+const M=(t,c)=>{const m=$('#msg');if(m){m.textContent=t;m.className='msg '+(c||'')}};
+function drawManage(){
+  const tabs=[['emp','👥 ข้อมูลพนักงาน (Employee Master)'],['resp','📝 แก้ไขคำตอบ (Responses)'],['log','🕒 ประวัติการแก้ไข (Audit Log)']];
+  $('#app').innerHTML=nav()+`<div class="hd"><div><h1>🗂 จัดการข้อมูล · Data Management</h1><p>พนักงาน ${roster.length} คน (Active) · ตอบแล้ว ${Object.keys(resp).length}</p></div></div>
+  <div>${tabs.map(([k,l])=>`<button class="${k===mtab?'on':'g'}" data-mt="${k}">${l}</button>`).join('')}</div><p id="msg" class="msg"></p><div id="mbody"></div>`;
+  navBind();
+  document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{mtab=b.dataset.mt;draw()});
+  ({emp:empTab,resp:respTab,log:logTab})[mtab]();
+}
+/* ---------- Employee master ---------- */
+function empTab(){
+  $('#mbody').innerHTML=`<div class="card"><h2>⬆ อัปโหลดรายชื่อพนักงานจาก HR <small>.xls / .xlsx / .csv</small></h2>
+  <p class="muted">รองรับไฟล์ export จากระบบ HR (คอลัมน์ *員工編號, *員工姓名, *部門 …, *直接/間接) หรือไฟล์ Template ของระบบนี้</p>
+  <div class="row"><input type="file" id="fu" accept=".xls,.xlsx,.csv"><button class="g" id="tp">⬇ ดาวน์โหลด Template / ข้อมูลปัจจุบัน</button></div><div id="pv"></div></div>
+  <div class="card"><div class="row"><input id="q" placeholder="🔎 ค้นหา ID / ชื่อ / แผนก" value="${E(q)}" style="flex:1;min-width:200px"><button id="ad">➕ เพิ่มพนักงาน</button></div>
+  <div id="et" style="margin-top:8px"></div></div>`;
+  $('#fu').onchange=e=>readFile(e.target.files[0]);
+  $('#tp').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([KH,...ALL.map(r=>K.map(k=>r[k]))]),'Employees');XLSX.writeFile(wb,'Employees_Master.xlsx')};
+  $('#q').oninput=e=>{q=e.target.value;empTable()};
+  $('#ad').onclick=()=>empForm({active:'Y'},true);
+  empTable();
+}
+function empTable(){
+  const s=q.trim().toLowerCase();
+  const R=ALL.filter(r=>!s||[r.id,r.name,r.dept,r.section].join(' ').toLowerCase().includes(s));
+  $('#et').innerHTML=`<p class="muted">แสดง ${R.length} / ${ALL.length} รายการ</p><div class="sc"><table class="mg"><tr><th></th>${KL.map(h=>`<th>${h}</th>`).join('')}<th>ตอบแล้ว</th></tr>${R.slice(0,1000).map(r=>`<tr class="${r.active==='N'?'off':''}"><td><button class="s g" data-e="${E(r.id)}">✏️</button></td>${K.map(k=>`<td>${E(r[k])}</td>`).join('')}<td>${resp[r.id]?'✅':''}</td></tr>`).join('')}</table></div>`;
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>empForm(ALL.find(r=>r.id===b.dataset.e),false));
+}
+function empForm(r,isNew){
+  $('#m2b').innerHTML=`<h2>${isNew?'➕ เพิ่มพนักงาน':'✏️ แก้ไขพนักงาน '+E(r.id)}</h2><div class="grid">${K.map((k,i)=>`<label>${KL[i]}${k==='active'?`<select id="e_${k}"><option value="Y"${r.active!=='N'?' selected':''}>Y – ใช้งาน</option><option value="N"${r.active==='N'?' selected':''}>N – ปิด (ไม่ต้องตอบ/ไม่นับ)</option></select>`:`<input id="e_${k}" value="${E(r[k]||'')}"${k==='id'&&!isNew?' readonly':''}>`}</label>`).join('')}</div>
+  <p class="msg" id="em"></p><div class="row"><button id="es">💾 บันทึก</button><button class="g" id="ec">ยกเลิก</button>${isNew?'':'<button class="d" id="ed">🗑 ลบพนักงาน</button>'}</div>`;
+  $('#md2').style.display='flex';
+  $('#ec').onclick=()=>$('#md2').style.display='none';
+  $('#es').onclick=async()=>{const emp={};K.forEach(k=>emp[k]=$('#e_'+k).value.trim());if(!emp.id||!emp.name){$('#em').textContent='กรุณากรอกรหัสและชื่อ';return}
+    if(isNew&&ALL.some(x=>x.id===emp.id.toUpperCase())){$('#em').textContent='รหัสนี้มีอยู่แล้ว';return}
+    $('#em').textContent='⏳ กำลังบันทึก...';const j=await api({pw:PW,action:'m_emp_save',emp});if(!j.ok){$('#em').textContent='❌ '+j.err;return}
+    $('#md2').style.display='none';await load();draw();M('✅ บันทึกข้อมูลพนักงาน '+emp.id+' แล้ว','o')};
+  if(!isNew)$('#ed').onclick=async()=>{if(!confirm(`ลบพนักงาน ${r.id} ${r.name} ออกจากรายชื่อถาวร?\n(คำตอบที่เคยบันทึกจะยังอยู่ในชีต Responses — ถ้าแค่ไม่ต้องนับ ให้ตั้ง Active = N แทน)`))return;
+    const j=await api({pw:PW,action:'m_emp_del',id:r.id});$('#md2').style.display='none';await load();draw();M(j.ok?'✅ ลบ '+r.id+' แล้ว':'❌ '+j.err,j.ok?'o':'e')};
+}
+/* parse HR file */
+const clean=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const nid=s=>clean(s).replace(/\.0+$/,'').replace(/\s/g,'').toUpperCase();
+function derive(o){
+  const d=o.dlidl.toUpperCase();o.dlidl=/IDL|间接|間接|ทางอ้อม/.test(d)?'IDL':/DL|直接|ทางตรง/.test(d)?'DL':o.dlidl;
+  if(!o.shiftGroup)o.shiftGroup=/swing/i.test(o.shift)?'Swing':/night/i.test(o.shift)?'Night':/day/i.test(o.shift)?'Day':'-';
+  if(!o.empType)o.empType=/myanmar/i.test(o.shift)||/foreign/i.test(o.position)?'Myanmar':'Thai';
+  if(!o.section||/^(NA|X)$/i.test(o.section))o.section='-';
+  o.active=o.active==='N'?'N':'Y';return o;
+}
+function readFile(f){
+  if(!f)return;const rd=new FileReader();
+  rd.onload=e=>{try{
+    const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+    const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
+    let hi=a.findIndex(r=>r.some(c=>/EmpID|員工編號|员工编号/.test(String(c))));if(hi<0)hi=0;
+    const h=a[hi].map(clean);let rows;
+    if(h.includes('EmpID')){const ix=KH.map(x=>h.indexOf(x));rows=a.slice(hi+1).map(r=>{const o={};K.forEach((k,i)=>o[k]=ix[i]>=0?clean(r[ix[i]]):'');return o})}
+    else rows=a.slice(hi+1).map(r=>({id:r[0],name:r[1],deptCode:r[2],dept:r[3],position:r[4],section:clean(r[6])&&!/^NA$/i.test(clean(r[6]))?r[6]:r[5],shiftCode:r[7],shift:r[8],dlidl:r[9]})).map(o=>{K.forEach(k=>o[k]=clean(o[k]));return o});
+    parsed=rows.map(o=>{o.id=nid(o.id);return derive(o)}).filter(o=>o.id&&o.name);
+    const dup=parsed.length-new Set(parsed.map(o=>o.id)).size;
+    const cnt=(k)=>Object.entries(parsed.reduce((m,o)=>(m[o[k]]=(m[o[k]]||0)+1,m),{})).map(([a,b])=>`<span class="pill">${E(a)}: ${b}</span>`).join('');
+    $('#pv').innerHTML=`<h2>ตรวจสอบก่อนนำเข้า <small>${E(f.name)}</small></h2><p>พบ <b>${parsed.length}</b> คน${dup?` · ⚠️ รหัสซ้ำ ${dup}`:''} · แผนก ${new Set(parsed.map(o=>o.dept)).size} แผนก</p>
+    <p>DL/IDL: ${cnt('dlidl')}</p><p>กลุ่มกะ: ${cnt('shiftGroup')}</p><p>ประเภทพนักงาน: ${cnt('empType')} <span class="muted">(Myanmar = กะ Myanmar หรือตำแหน่ง Foreign Operator, นอกนั้น = Thai — แก้รายคนได้ในตาราง)</span></p>
+    <div class="sc" style="max-height:220px"><table class="mg"><tr>${KL.map(x=>`<th>${x}</th>`).join('')}</tr>${parsed.slice(0,8).map(o=>`<tr>${K.map(k=>`<td>${E(o[k])}</td>`).join('')}</tr>`).join('')}</table></div>
+    <div class="row" style="margin-top:8px"><button id="im_r">🔄 แทนที่ทั้งหมด (Replace)</button><button class="g" id="im_m">➕ เพิ่ม/อัปเดตเฉพาะรายการในไฟล์ (Merge)</button></div>
+    <p class="muted">Replace = ล้างรายชื่อเดิมแล้วใช้ไฟล์นี้ (คำตอบที่บันทึกแล้วไม่หาย) · Merge = คนเดิมที่ไม่มีในไฟล์ยังอยู่</p>`;
+    $('#im_r').onclick=()=>doImport('replace');$('#im_m').onclick=()=>doImport('merge');
+  }catch(err){$('#pv').innerHTML='<p class="msg e">อ่านไฟล์ไม่สำเร็จ: '+E(err.message)+'</p>'}};
+  rd.readAsArrayBuffer(f);
+}
+async function doImport(mode){
+  if(!parsed||!parsed.length)return;
+  if(mode==='replace'&&!confirm(`แทนที่รายชื่อพนักงานทั้งหมดด้วย ${parsed.length} คนจากไฟล์นี้?`))return;
+  $('#pv').innerHTML='<p>⏳ กำลังนำเข้า '+parsed.length+' รายการ...</p>';
+  try{const j=await api({pw:PW,action:'m_import',rows:parsed,mode});if(!j.ok)throw new Error(j.err);
+    parsed=null;await load();draw();M(`✅ นำเข้าสำเร็จ: เพิ่ม ${j.added} · อัปเดต ${j.updated} · รวม ${j.total} คน`,'o')}
+  catch(e){$('#pv').innerHTML='<p class="msg e">❌ นำเข้าไม่สำเร็จ: '+E(e.message)+'</p>'}
+}
+
+/* ---------- Responses ---------- */
+function respTab(){
+  $('#mbody').innerHTML=`<div class="card"><h2>แก้ไข/บันทึกคำตอบแทนพนักงาน <small>เช่น พนักงานแจ้งผ่านหัวหน้า หรือกรอกผิด</small></h2>
+  <div class="row"><input id="rid" placeholder="รหัสพนักงาน" style="width:200px"><button id="rgo">ค้นหา</button></div><div id="rbox"></div></div>
+  <div class="card"><h2>คำตอบล่าสุด <small>20 รายการ</small></h2><div class="sc"><table class="mg"><tr><th>รหัส</th><th>ชื่อ</th><th>แผนก</th>${DAYS.map(x=>`<th>${x.th}</th>`).join('')}<th>อัปเดต</th><th>โดย</th></tr>${Object.values(resp).sort((a,b)=>String(b.last).localeCompare(String(a.last))).slice(0,20).map(x=>{const r=ALL.find(y=>y.id===x.id)||{};return `<tr><td><a href="#" data-r="${E(x.id)}">${E(x.id)}</a></td><td>${E(r.name)}</td><td>${E(r.dept)}</td>${DAYS.map(d=>`<td>${E((OPT[x.days[d.d]]||{}).th||'')}</td>`).join('')}<td>${E(x.last)}</td><td>${E(x.by)}</td></tr>`}).join('')}</table></div></div>`;
+  const go=()=>respForm(nid($('#rid').value));
+  $('#rgo').onclick=go;$('#rid').onkeydown=e=>{if(e.key==='Enter')go()};
+  document.querySelectorAll('[data-r]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#rid').value=a.dataset.r;go()});
+}
+function respForm(id){
+  const r=ALL.find(x=>x.id===id),x=resp[id];
+  if(!r){$('#rbox').innerHTML='<p class="msg e">ไม่พบรหัสนี้ในรายชื่อพนักงาน</p>';return}
+  $('#rbox').innerHTML=`<p><b>${E(r.id)} · ${E(r.name)}</b> · ${E(r.dept)} · ${E(r.shift)} ${r.active==='N'?'<span class="pill">Inactive</span>':''}</p>
+  <p class="muted">${x?`บันทึกครั้งแรก ${E(x.first)} · ล่าสุด ${E(x.last)} โดย ${E(x.by)} · แก้ไข ${x.edits} ครั้ง`:'ยังไม่ได้ตอบแบบสำรวจ'}</p>
+  <div class="grid">${DAYS.map(d=>`<label>${d.th}<select data-d="${d.d}"><option value="">— เลือก —</option>${Object.keys(OPT).map(k=>`<option value="${k}"${x&&x.days[d.d]===k?' selected':''}>${OL(k)}</option>`).join('')}</select></label>`).join('')}</div>
+  <label class="muted">หมายเหตุ<textarea id="rrm" rows="2" style="width:100%">${E(x?x.remark:'')}</textarea></label>
+  <div class="row"><button id="rsv">💾 บันทึก (โดย HR)</button>${x?'<button class="d" id="rdl">🗑 ลบคำตอบ</button>':''}</div>`;
+  $('#rsv').onclick=async()=>{const days={};let miss=0;document.querySelectorAll('#rbox select[data-d]').forEach(s=>{days[s.dataset.d]=s.value;if(!s.value)miss=1});
+    if(miss){M('กรุณาเลือกให้ครบทุกวัน','e');return}
+    const j=await api({pw:PW,action:'m_resp_save',id,days,remark:$('#rrm').value.trim()});if(!j.ok){M('❌ '+j.err,'e');return}
+    await load();draw();M('✅ บันทึกคำตอบของ '+id+' แล้ว','o')};
+  if(x)$('#rdl').onclick=async()=>{if(!confirm('ลบคำตอบของ '+id+'? พนักงานจะกลับเป็น "ยังไม่ตอบ"'))return;const j=await api({pw:PW,action:'m_resp_del',id});await load();draw();M(j.ok?'✅ ลบคำตอบของ '+id+' แล้ว':'❌ '+j.err,j.ok?'o':'e')};
+}
+
+/* ---------- Log ---------- */
+async function logTab(){
+  $('#mbody').innerHTML='<div class="card"><p>⏳ กำลังโหลด...</p></div>';
+  const j=await api({pw:PW,action:'m_log'});
+  $('#mbody').innerHTML=`<div class="card"><h2>ประวัติล่าสุด <small>500 รายการ · ข้อมูลเต็มอยู่ในชีต Log</small></h2><div class="sc"><table class="mg"><tr><th>เวลา</th><th>การทำงาน</th><th>รหัส</th><th>รายละเอียด</th><th>โดย</th></tr>${(j.log||[]).map(r=>`<tr>${r.map(c=>`<td>${E(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+}
+
+boot();
+</script></body></html>
