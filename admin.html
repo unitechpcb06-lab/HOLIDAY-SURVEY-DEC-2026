@@ -76,6 +76,10 @@ const OPT={
   unpaid:{en:'Unpaid leave',th:'ลาไม่รับค่าจ้าง',zh:'無薪假',g:'off'}
 };
 const OL=k=>OPT[k]?`${OPT[k].th} (${OPT[k].en})`:'';
+const SYM={work:'✓',ot:'★',off:'✗',weekly:'✗',annual:'🏖',personal:'📝',unpaid:'⏸'};
+const SL=k=>OPT[k]?`${SYM[k]} ${OPT[k].zh}`:'';
+const LEG='✓ 正常出勤 มาทำงานปกติ · ★ 假日出勤 ทำงานวันหยุด · ✗ 不出勤 ไม่มาทำงาน · ✗ 例假日 วันหยุดประจำสัปดาห์ · 🏖 特別休假 ลาพักร้อน · 📝 事假 ลากิจ · ⏸ 無薪假 ลาไม่รับค่าจ้าง';
+const ST=x=>x?'已填寫 Submitted':'未填寫 Pending';
 const LEAVE=['off','weekly','annual','personal','unpaid'];
 const TABS=[
   ['daily','Daily Workforce Summary','สรุปรายวัน · 每日人力'],
@@ -143,7 +147,7 @@ function hBars(items,unit){const mx=Math.max(1,...items.map(x=>x.v));return `<di
 
 function build(R){
   L=[];const S=sel(),out=[],N=R.length;
-  const add=(t,zh,x,note)=>out.push({t,zh,...x,note});
+  const add=(t,zh,x,note)=>out.push({t,zh,...x,note:note||x.note});
   if(tab==='daily'){
     const rows=S.map(d=>[DL(d),C(R,DL(d)+' · Employees'),C(R.filter(r=>resp[r.id]),DL(d)+' · Responded',N),
       C(R.filter(r=>cat(r,d)==='work'),DL(d)+' · Working',N),C(R.filter(r=>cat(r,d)==='off'),DL(d)+' · Not working',N),C(R.filter(r=>cat(r,d)==='pend'),DL(d)+' · Pending',N)]);
@@ -198,8 +202,8 @@ function build(R){
     add(`Not Submitted (${P.length})`,'未回覆名單',{head:['Emp. ID 編號','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Employee type'],rows:P.map(r=>[r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType])});
   }
   if(tab==='all'){
-    add('All Responses','全部資料',{head:['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Type',...DAYS.map(x=>x.l),'Status','Last update','Remark'],
-      rows:R.map(r=>{const x=resp[r.id];return [r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType,...DAYS.map(y=>x?OPT[x.days[y.d]]?.th||'':''),x?'Submitted':'Pending',x?x.last:'',x?x.remark:'']})});
+    add('All Responses','全部資料',{note:LEG,head:['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Type',...DAYS.map(x=>x.l),'Status','Last update','Remark'],
+      rows:R.map(r=>{const x=resp[r.id];return [r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType,...DAYS.map(y=>x?SL(x.days[y.d]):''),ST(x),x?x.last:'',x?x.remark:'']})});
   }
   return out;
 }
@@ -243,12 +247,12 @@ function draw(){
 
 /* ---------- drill-down ---------- */
 let mdRows=null,mdTitle='';
-function listRows(ids){const set=new Set(ids);return roster.filter(r=>set.has(r.id)).map(r=>{const x=resp[r.id];return [r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType,...DAYS.map(y=>x?OPT[x.days[y.d]]?.th||'':'—'),x?x.last:'Pending',x?x.remark:'']})}
+function listRows(ids){const set=new Set(ids);return roster.filter(r=>set.has(r.id)).map(r=>{const x=resp[r.id];return [r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType,...DAYS.map(y=>x?SL(x.days[y.d]):'—'),x?x.last:'未填寫 Pending',x?x.remark:'']})}
 const LH=['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Type',...DAYS.map(x=>x.l),'Last update','Remark'];
 function openList(i){
   const it=L[i];if(!it)return;mdTitle=it.title;mdRows=listRows(it.ids);
   $('#mdt').textContent=`${it.title} — ${mdRows.length} คน`;
-  $('#mdb').innerHTML=tbl({head:LH,rows:mdRows});$('#md').style.display='flex';
+  $('#mdb').innerHTML=`<p class="muted">${LEG}</p>`+tbl({head:LH,rows:mdRows});$('#md').style.display='flex';
 }
 $('#mdc').onclick=()=>$('#md').style.display='none';
 $('#md').onclick=e=>{if(e.target.id==='md')$('#md').style.display='none'};
@@ -266,8 +270,8 @@ function exportAll(){
   // 1) All data (ทุกคน ไม่ขึ้นกับตัวกรอง)
   const H=['Employee ID','Employee Name','Department Code','Department','Section','Position','Employee Type','DL / IDL','Shift Code','Shift','Shift Group',...DAYS.map(x=>x.l+' 2026'),'Leave Type (ประเภทการลา/หยุด)','Remark','Submission Status','First Submission','Submission Date / Time','Edit Count','Updated By'];
   const all=roster.map(r=>{const x=resp[r.id];
-    const lv=x?DAYS.filter(y=>LEAVE.includes(x.days[y.d])).map(y=>y.d.slice(8)+'/12 '+OPT[x.days[y.d]].en).join('; '):'';
-    return [r.id,r.name,r.deptCode,r.dept,r.section,r.position,r.empType,r.dlidl,r.shiftCode,r.shift,r.shiftGroup,...DAYS.map(y=>x?OL(x.days[y.d]):''),lv,x?x.remark:'',x?'Submitted':'Pending',x?x.first:'',x?x.last:'',x?x.edits:'',x?x.by:'']});
+    const lv=x?DAYS.filter(y=>LEAVE.includes(x.days[y.d])).map(y=>y.d.slice(8)+'/12 '+OPT[x.days[y.d]].zh).join('; '):'';
+    return [r.id,r.name,r.deptCode,r.dept,r.section,r.position,r.empType,r.dlidl,r.shiftCode,r.shift,r.shiftGroup,...DAYS.map(y=>x?SL(x.days[y.d]):''),lv,x?x.remark:'',ST(x),x?x.first:'',x?x.last:'',x?x.edits:'',x?x.by:'']});
   add('All Data',[H,...all],H.map((h,i)=>({wch:i===1||i===3||i===9?28:i>=11&&i<=14?24:14})));
   // 2) each report with current filters
   const keep=tab,R=filtered(),info=[`Filters: date=${F.date==='ALL'?'4–7 Dec':DL(F.date)}; dept=${F.dept||'All'}; shift group=${F.sg||'All'}; shift=${F.shift||'All'}; DL/IDL=${F.dl||'All'}; type=${F.et||'All'}`];
