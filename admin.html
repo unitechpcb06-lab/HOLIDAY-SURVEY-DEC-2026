@@ -60,12 +60,12 @@ const API='https://script.google.com/macros/s/AKfycby84WLNxZ-omrtg_BjU_9vp0ZNuin
 const $=s=>document.querySelector(s);
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DAYS=[
-  {d:'2026-12-04',l:'4 Dec (Fri)',th:'ศ. 4 ธ.ค.',zh:'12/4 五'},
-  {d:'2026-12-05',l:'5 Dec (Sat)',th:'ส. 5 ธ.ค.',zh:'12/5 六'},
-  {d:'2026-12-06',l:'6 Dec (Sun)',th:'อา. 6 ธ.ค.',zh:'12/6 日'},
-  {d:'2026-12-07',l:'7 Dec (Mon)',th:'จ. 7 ธ.ค.',zh:'12/7 一'}
+  {d:'2026-12-04',l:'4 Dec (Fri)',th:'ศ. 4 ธ.ค.',zh:'12/4(五)'},
+  {d:'2026-12-05',l:'5 Dec (Sat)',th:'ส. 5 ธ.ค.',zh:'12/5(六)'},
+  {d:'2026-12-06',l:'6 Dec (Sun)',th:'อา. 6 ธ.ค.',zh:'12/6(日)'},
+  {d:'2026-12-07',l:'7 Dec (Mon)',th:'จ. 7 ธ.ค.',zh:'12/7(一)'}
 ];
-const DL=d=>{const x=DAYS.find(y=>y.d===d);return x?`${x.l} ${x.th}`:d};
+const DL=d=>{const x=DAYS.find(y=>y.d===d);return x?`${x.zh} ${x.l}`:d};
 const OPT={
   work:{en:'Normal work',th:'มาทำงานปกติ',zh:'正常出勤',g:'work'},
   ot:{en:'Holiday work',th:'ประสงค์ทำงานวันหยุด',zh:'假日出勤',g:'work'},
@@ -75,22 +75,23 @@ const OPT={
   personal:{en:'Personal leave',th:'ลากิจ',zh:'事假',g:'off'},
   unpaid:{en:'Unpaid leave',th:'ลาไม่รับค่าจ้าง',zh:'無薪假',g:'off'}
 };
-const OL=k=>OPT[k]?`${OPT[k].th} (${OPT[k].en})`:'';
+const OL=k=>OPT[k]?`${OPT[k].zh} ${OPT[k].en}`:'';
+const OLT=k=>OPT[k]?`${OPT[k].th} · ${OPT[k].zh}`:'';
 const SYM={work:'✓',ot:'★',off:'✗',weekly:'✗',annual:'🏖',personal:'📝',unpaid:'⏸'};
 const SL=k=>OPT[k]?`${SYM[k]} ${OPT[k].zh}`:'';
-const LEG='✓ 正常出勤 มาทำงานปกติ · ★ 假日出勤 ทำงานวันหยุด · ✗ 不出勤 ไม่มาทำงาน · ✗ 例假日 วันหยุดประจำสัปดาห์ · 🏖 特別休假 ลาพักร้อน · 📝 事假 ลากิจ · ⏸ 無薪假 ลาไม่รับค่าจ้าง';
+const LEG='✓ 正常出勤 Normal work · ★ 假日出勤 Holiday work · ✗ 不出勤 Not working · ✗ 例假日 Weekly day off · 🏖 特別休假 Annual leave · 📝 事假 Personal leave · ⏸ 無薪假 Unpaid leave';
 const ST=x=>x?'已填寫 Submitted':'未填寫 Pending';
 const LEAVE=['off','weekly','annual','personal','unpaid'];
 const TABS=[
-  ['daily','Daily Workforce Summary','สรุปรายวัน · 每日人力'],
-  ['shift','Shift Summary','สรุปตามกะ · 班別'],
-  ['dl','DL / IDL Summary','ทางตรง/ทางอ้อม · 直接/間接'],
-  ['tx','Type × Shift','ประเภท × กะ · 類別×班別'],
-  ['dept','Department Summary','สรุปตามแผนก · 部門'],
-  ['work','Working Breakdown','รูปแบบการเข้างาน · 出勤明細'],
-  ['leave','Leave Type Breakdown','ประเภทการลา/หยุด · 假別'],
-  ['pend','Pending / Not Submitted','ยังไม่ตอบ · 未回覆'],
-  ['all','All Responses','ข้อมูลทั้งหมด · 全部資料']
+  ['daily','Daily Workforce Summary','每日人力彙總'],
+  ['shift','Shift Summary','班別彙總'],
+  ['dl','DL / IDL Summary','直接/間接人員'],
+  ['tx','Type × Shift','類別×班別'],
+  ['dept','Department Summary','部門彙總'],
+  ['work','Working Breakdown','出勤明細'],
+  ['leave','Leave Type Breakdown','假別明細'],
+  ['pend','Pending / Not Submitted','未填寫名單'],
+  ['all','All Responses','全部資料']
 ];
 let ALL=[],mode='dash',roster=[],resp={},F={date:'ALL',dept:'',sg:'',shift:'',dl:'',et:'',q:''},tab='daily',L=[],PW='',timer=null,updated='',lastTables=[];
 try{PW=sessionStorage.getItem('uth_pw')||''}catch(e){}
@@ -101,15 +102,15 @@ async function load(){
     ALL=j.roster;roster=ALL.filter(r=>r.active!=='N');resp={};j.responses.forEach(x=>resp[x.id]=x);
     updated=new Date().toLocaleTimeString('en-GB');return true}catch(e){return false}
 }
-const nav=()=>`<div class="nav"><button class="${mode==='dash'?'on':'g'}" data-mode="dash">📊 Dashboard · รีพอร์ต</button><button class="${mode==='manage'?'on':'g'}" data-mode="manage">🗂 จัดการข้อมูล · Manage</button><button class="g" onclick="window.open('index.html')">📝 หน้าแบบสำรวจ Survey</button><button class="g" id="lo">🔓 ออกจากระบบ</button></div>`;
+const nav=()=>`<div class="nav"><button class="${mode==='dash'?'on':'g'}" data-mode="dash">📊 報表 Dashboard</button><button class="${mode==='manage'?'on':'g'}" data-mode="manage">🗂 資料管理 Manage (HR)</button><button class="g" onclick="window.open('index.html')">📝 問卷頁 Survey</button><button class="g" id="lo">🔓 登出 Logout</button></div>`;
 function navBind(){document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;draw()});
   $('#lo').onclick=()=>{try{sessionStorage.removeItem('uth_pw')}catch(e){}clearInterval(timer);timer=null;PW='';mode='dash';boot()}}
 
 async function boot(){
   if(PW&&await load()){draw();if(!timer)timer=setInterval(async()=>{if(await load()){const a=document.activeElement;if(mode==='dash'&&!(a&&/INPUT|SELECT/.test(a.tagName))&&$('#md').style.display!=='flex')draw();else{const u=$('#upd');if(u)u.textContent=updated}}},30000);return}
   PW='';
-  $('#app').innerHTML=`<div class="card login"><h2>🔒 HR / Management Dashboard</h2><p class="muted">Holiday Attendance Survey 4–7 Dec 2026</p><input id="pw" type="password" placeholder="Admin Access Code"><button id="go" style="width:100%">เข้าสู่ระบบ · 登入</button><p id="msg" class="muted"></p></div>`;
-  const go=async()=>{PW=$('#pw').value;$('#msg').textContent='⏳ ...';if(await load()){try{sessionStorage.setItem('uth_pw',PW)}catch(e){}boot()}else{PW='';$('#msg').textContent='❌ รหัสไม่ถูกต้อง · Wrong code'}};
+  $('#app').innerHTML=`<div class="card login"><h2>🔒 HR / Management Dashboard</h2><p class="muted">Holiday Attendance Survey 4–7 Dec 2026</p><input id="pw" type="password" placeholder="Admin Access Code"><button id="go" style="width:100%">登入 Login</button><p id="msg" class="muted"></p></div>`;
+  const go=async()=>{PW=$('#pw').value;$('#msg').textContent='⏳ ...';if(await load()){try{sessionStorage.setItem('uth_pw',PW)}catch(e){}boot()}else{PW='';$('#msg').textContent='❌ 密碼錯誤 Wrong code'}};
   $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};$('#pw').focus();
 }
 
@@ -129,8 +130,8 @@ const cellH=c=>c&&typeof c==='object'?(c.l!=null?`<a class="ck" data-l="${c.l}">
 /* ---------- report builders ---------- */
 function pivot(fn,label,R){
   const S=sel(),keys=uniq(R.map(fn)),one=S.length===1;
-  const head=one?[label,'Employees 人數','Working ทำงาน','Not working ไม่ทำงาน','Pending ยังไม่ตอบ']
-                :[label,'Employees 人數','Responded ตอบแล้ว',...S.map(d=>'Working '+DL(d)),'Pending ยังไม่ตอบ'];
+  const head=one?[label,'Employees 人數','Working 出勤','Not working 不出勤','Pending 未填寫']
+                :[label,'Employees 人數','Responded 已填寫',...S.map(d=>'Working 出勤 '+DL(d)),'Pending 未填寫'];
   const row=(name,g)=>{
     const out=[name,C(g,name+' · Employees')];
     if(one){const d=S[0];['work','off','pend'].forEach((k,i)=>out.push(C(g.filter(r=>cat(r,d)===k),`${name} · ${DL(d)} · ${['Working','Not working','Pending'][i]}`,g.length)))}
@@ -140,7 +141,7 @@ function pivot(fn,label,R){
   return {head,rows,tot:true};
 }
 function stackBars(items){ // items:[{name,a,b,c}]
-  return `<div class="legend"><span><i style="background:var(--c1)"></i>ทำงาน Working</span><span><i style="background:var(--c2)"></i>ไม่ทำงาน/ลา Not working</span><span><i style="background:var(--c3)"></i>ยังไม่ตอบ Pending</span></div><div class="bars">`+
+  return `<div class="legend"><span><i style="background:var(--c1)"></i>出勤 Working</span><span><i style="background:var(--c2)"></i>不出勤/請假 Not working</span><span><i style="background:var(--c3)"></i>未填寫 Pending</span></div><div class="bars">`+
   items.map(x=>{const t=x.a+x.b+x.c||1,w=n=>n/t*100;return `<div>${E(x.name)}</div><div class="bar">${[['s1',x.a],['s2',x.b],['s3',x.c]].map(([c,n])=>n?`<span class="${c}" style="width:${w(n)}%">${w(n)>=7?n+' ('+Math.round(w(n))+'%)':''}</span>`:'').join('')}</div>`}).join('')+'</div>';
 }
 function hBars(items,unit){const mx=Math.max(1,...items.map(x=>x.v));return `<div class="bars">`+items.map(x=>`<div>${E(x.name)}</div><div class="bar" style="background:none"><span class="s1" style="width:${Math.max(x.v/mx*100,0.5)}%;justify-content:flex-start;padding-left:6px">${x.v}${unit||''}</span></div>`).join('')+'</div>'}
@@ -151,19 +152,19 @@ function build(R){
   if(tab==='daily'){
     const rows=S.map(d=>[DL(d),C(R,DL(d)+' · Employees'),C(R.filter(r=>resp[r.id]),DL(d)+' · Responded',N),
       C(R.filter(r=>cat(r,d)==='work'),DL(d)+' · Working',N),C(R.filter(r=>cat(r,d)==='off'),DL(d)+' · Not working',N),C(R.filter(r=>cat(r,d)==='pend'),DL(d)+' · Pending',N)]);
-    out.push({html:'<h2>Daily overview <small>ภาพรวมรายวัน</small></h2>'+stackBars(S.map(d=>({name:DL(d),a:R.filter(r=>cat(r,d)==='work').length,b:R.filter(r=>cat(r,d)==='off').length,c:R.filter(r=>cat(r,d)==='pend').length})))});
-    add('Daily Workforce Summary','每日人力彙總',{head:['Date 日期','Employees 人數','Responded ตอบแล้ว','Working ทำงาน','Not working ไม่ทำงาน','Pending ยังไม่ตอบ'],rows},'% = ของจำนวนพนักงานทั้งหมดในตัวกรอง');
-    add('Status by Day','每日狀態明細',{head:['Date 日期',...Object.keys(OPT).map(k=>OPT[k].th+' '+OPT[k].zh),'Pending ยังไม่ตอบ'],
+    out.push({html:'<h2>Daily overview <small>每日概況</small></h2>'+stackBars(S.map(d=>({name:DL(d),a:R.filter(r=>cat(r,d)==='work').length,b:R.filter(r=>cat(r,d)==='off').length,c:R.filter(r=>cat(r,d)==='pend').length})))});
+    add('Daily Workforce Summary','每日人力彙總',{head:['Date 日期','Employees 人數','Responded 已填寫','Working 出勤','Not working 不出勤','Pending 未填寫'],rows},'% = of all employees in current filter 佔篩選範圍內總人數');
+    add('Status by Day','每日狀態明細',{head:['Date 日期',...Object.keys(OPT).map(k=>OPT[k].zh+' '+OPT[k].en),'Pending 未填寫'],
       rows:S.map(d=>[DL(d),...Object.keys(OPT).map(k=>C(R.filter(r=>st(r,d)===k),`${DL(d)} · ${OL(k)}`,N)),C(R.filter(r=>cat(r,d)==='pend'),DL(d)+' · Pending',N)])});
   }
   if(tab==='shift'){
-    add('Shift Group Summary','班別彙總',pivot(r=>r.shiftGroup||'-','Shift group กะ',R));
-    add('Shift Detail','班別組明細',pivot(r=>r.shift||'-','Shift กะการทำงาน',R));
+    add('Shift Group Summary','班別彙總',pivot(r=>r.shiftGroup||'-','Shift group 班別',R));
+    add('Shift Detail','班別組明細',pivot(r=>r.shift||'-','Shift 班別組',R));
   }
   if(tab==='dl'){
     out.push({html:'<h2>DL / IDL <small>'+(S.length===1?DL(S[0]):'All days (avg. working)')+'</small></h2>'+stackBars(uniq(R.map(r=>r.dlidl)).map(k=>{const g=R.filter(r=>r.dlidl===k);let a=0,b=0,c=0;S.forEach(d=>g.forEach(r=>{const x=cat(r,d);x==='work'?a++:x==='off'?b++:c++}));const n=S.length;return {name:k,a:Math.round(a/n),b:Math.round(b/n),c:Math.round(c/n)}}))});
     add('DL / IDL Summary','直接/間接人員',pivot(r=>r.dlidl||'-','DL / IDL',R));
-    add('Employee Type Summary','員工類別',pivot(r=>r.empType||'-','Employee type ประเภท',R));
+    add('Employee Type Summary','員工類別',pivot(r=>r.empType||'-','Employee type 員工類別',R));
   }
   if(tab==='tx'){
     add('DL / IDL × Shift Group','類別×班別',pivot(r=>(r.dlidl||'-')+' × '+(r.shiftGroup||'-'),'Type × Shift',R));
@@ -172,33 +173,33 @@ function build(R){
   }
   if(tab==='dept'){
     const ds=uniq(R.map(r=>r.dept));
-    if(S.length===1)out.push({html:`<h2>Working % by department <small>${DL(S[0])} · % ทำงานต่อพนักงานในแผนก</small></h2>`+hBars(ds.map(p=>{const g=R.filter(r=>r.dept===p);return {name:p,v:pct(g.filter(r=>cat(r,S[0])==='work').length,g.length)}}).sort((a,b)=>b.v-a.v),'%')});
-    else out.push({html:`<h2>Response rate by department <small>% ตอบแบบสำรวจ (เลือกวันที่เพื่อดู % ทำงาน)</small></h2>`+hBars(ds.map(p=>{const g=R.filter(r=>r.dept===p);return {name:p,v:pct(g.filter(r=>resp[r.id]).length,g.length)}}).sort((a,b)=>a.v-b.v),'%')});
-    add('Department Summary','部門彙總',pivot(r=>r.dept||'-','Department แผนก',R));
+    if(S.length===1)out.push({html:`<h2>Working % by department <small>${DL(S[0])} · 各部門出勤率</small></h2>`+hBars(ds.map(p=>{const g=R.filter(r=>r.dept===p);return {name:p,v:pct(g.filter(r=>cat(r,S[0])==='work').length,g.length)}}).sort((a,b)=>b.v-a.v),'%')});
+    else out.push({html:`<h2>Response rate by department <small>各部門填寫率 (select a date to see working % · 選擇日期查看出勤率)</small></h2>`+hBars(ds.map(p=>{const g=R.filter(r=>r.dept===p);return {name:p,v:pct(g.filter(r=>resp[r.id]).length,g.length)}}).sort((a,b)=>a.v-b.v),'%')});
+    add('Department Summary','部門彙總',pivot(r=>r.dept||'-','Department 部門',R));
     add('Section Summary','站別/課別',pivot(r=>(r.dept||'-')+' / '+(r.section||'-'),'Department / Section',R));
   }
   if(tab==='work'){
-    add('Working Breakdown','出勤明細',{head:['Date 日期','Employees 人數','มาทำงานปกติ Normal work','ทำงานวันหยุด Holiday work','รวมทำงาน Total working','ไม่ทำงาน Not working','ยังไม่ตอบ Pending'],
+    add('Working Breakdown','出勤明細',{head:['Date 日期','Employees 人數','Normal work 正常出勤','Holiday work 假日出勤','Total working 出勤合計','Not working 不出勤','Pending 未填寫'],
       rows:S.map(d=>[DL(d),N,C(R.filter(r=>st(r,d)==='work'),DL(d)+' · Normal work',N),C(R.filter(r=>st(r,d)==='ot'),DL(d)+' · Holiday work',N),C(R.filter(r=>cat(r,d)==='work'),DL(d)+' · Total working',N),C(R.filter(r=>cat(r,d)==='off'),DL(d)+' · Not working',N),C(R.filter(r=>cat(r,d)==='pend'),DL(d)+' · Pending',N)])});
-    add('Working days per employee','出勤天數分布',{head:['Working days จำนวนวันที่มาทำงาน','Employees 人數'],rows:[0,1,2,3,4].filter(n=>n<=S.length).map(n=>[n+' วัน / days',C(R.filter(r=>resp[r.id]&&S.filter(d=>cat(r,d)==='work').length===n),`Working ${n} day(s)`,R.filter(r=>resp[r.id]).length)])},'% = ของผู้ตอบแบบสำรวจ');
+    add('Working days per employee','出勤天數分布',{head:['Working days 出勤天數','Employees 人數'],rows:[0,1,2,3,4].filter(n=>n<=S.length).map(n=>[n+' days 天',C(R.filter(r=>resp[r.id]&&S.filter(d=>cat(r,d)==='work').length===n),`Working ${n} day(s)`,R.filter(r=>resp[r.id]).length)])},'% = of respondents 佔已填寫人數');
     const W=R.filter(r=>S.some(d=>cat(r,d)==='work'));
-    add('Employees working','出勤名單 (✓=ปกติ ★=วันหยุด)',{head:['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL',...S.map(DL),'Days ทำงาน'],
+    add('Employees working','出勤名單 (✓=Normal 正常 ★=Holiday 假日)',{head:['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL',...S.map(DL),'Days 天數'],
       rows:W.map(r=>[r.id,r.name,r.dept,r.section,r.shift,r.dlidl,...S.map(d=>st(r,d)==='work'?'✓':st(r,d)==='ot'?'★':''),S.filter(d=>cat(r,d)==='work').length])});
   }
   if(tab==='leave'){
-    const tot=LEAVE.map(k=>({name:OPT[k].th,v:S.reduce((a,d)=>a+R.filter(r=>st(r,d)===k).length,0)}));
-    out.push({html:'<h2>Leave / day-off (person-days) <small>คน-วัน</small></h2>'+hBars(tot)});
-    const rows=LEAVE.map(k=>[`${OPT[k].th} · ${OPT[k].en} · ${OPT[k].zh}`,...S.map(d=>C(R.filter(r=>st(r,d)===k),`${DL(d)} · ${OL(k)}`,N)),S.reduce((a,d)=>a+R.filter(r=>st(r,d)===k).length,0)]);
+    const tot=LEAVE.map(k=>({name:OPT[k].zh+' '+OPT[k].en,v:S.reduce((a,d)=>a+R.filter(r=>st(r,d)===k).length,0)}));
+    out.push({html:'<h2>Leave / day-off (person-days) <small>請假/休假 人天</small></h2>'+hBars(tot)});
+    const rows=LEAVE.map(k=>[`${OPT[k].zh} ${OPT[k].en}`,...S.map(d=>C(R.filter(r=>st(r,d)===k),`${DL(d)} · ${OL(k)}`,N)),S.reduce((a,d)=>a+R.filter(r=>st(r,d)===k).length,0)]);
     rows.push(['Total 合計',...S.map(d=>C(R.filter(r=>cat(r,d)==='off'),DL(d)+' · All not working',N)),S.reduce((a,d)=>a+R.filter(r=>cat(r,d)==='off').length,0)]);
-    add('Leave Type Breakdown','假別明細',{head:['Type ประเภท',...S.map(DL),'Person-days คน-วัน'],rows,tot:true});
+    add('Leave Type Breakdown','假別明細',{head:['Type 假別',...S.map(DL),'Person-days 人天'],rows,tot:true});
     const ds=uniq(R.map(r=>r.dept));
     const r2=ds.map(p=>{const g=R.filter(r=>r.dept===p);return [p,...LEAVE.map(k=>{const ids=g.filter(r=>S.some(d=>st(r,d)===k));const c=C(ids,`${p} · ${OL(k)}`);c.v=S.reduce((a,d)=>a+g.filter(r=>st(r,d)===k).length,0);return c})]});
     r2.push(['Total 合計',...LEAVE.map(k=>S.reduce((a,d)=>a+R.filter(r=>st(r,d)===k).length,0))]);
-    add('Leave × Department (person-days)','假別×部門',{head:['Department แผนก',...LEAVE.map(k=>OPT[k].th)],rows:r2,tot:true},'คลิกตัวเลขเพื่อดูรายชื่อ (ตัวเลข = คน-วัน)');
+    add('Leave × Department (person-days)','假別×部門',{head:['Department 部門',...LEAVE.map(k=>OPT[k].zh+' '+OPT[k].en)],rows:r2,tot:true},'Numbers = person-days 人天 · click to see names 點擊查看名單');
   }
   if(tab==='pend'){
     const P=R.filter(r=>!resp[r.id]);
-    add('Pending by Department','未回覆×部門',{head:['Department แผนก','Employees 人數','Pending ยังไม่ตอบ'],rows:[...uniq(R.map(r=>r.dept)).map(p=>{const g=R.filter(r=>r.dept===p);return [p,g.length,C(g.filter(r=>!resp[r.id]),p+' · Pending',g.length)]}).filter(x=>x[2].v),['Total 合計',N,C(P,'All pending',N)]],tot:true});
+    add('Pending by Department','未回覆×部門',{head:['Department 部門','Employees 人數','Pending 未填寫'],rows:[...uniq(R.map(r=>r.dept)).map(p=>{const g=R.filter(r=>r.dept===p);return [p,g.length,C(g.filter(r=>!resp[r.id]),p+' · Pending',g.length)]}).filter(x=>x[2].v),['Total 合計',N,C(P,'All pending',N)]],tot:true});
     add(`Not Submitted (${P.length})`,'未回覆名單',{head:['Emp. ID 編號','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Employee type'],rows:P.map(r=>[r.id,r.name,r.dept,r.section,r.shift,r.dlidl,r.empType])});
   }
   if(tab==='all'){
@@ -215,25 +216,25 @@ function draw(){
   const R=filtered(),S=sel(),N=R.length,ans=R.filter(r=>resp[r.id]),P=R.filter(r=>!resp[r.id]);
   const blocks=build(R);lastTables=blocks.filter(b=>b.head);
   const kL=[];const kc=(list,t)=>{L.push({ids:list.map(r=>r.id),title:t});return L.length-1};
-  let kp=`<div class="ck" data-l="${kc(R,'All employees')}"><b>${N}</b>พนักงานทั้งหมด<small>Employees 員工數</small></div>
-  <div class="ck" data-l="${kc(ans,'Responded')}"><b>${ans.length}</b>ตอบแล้ว ${pct(ans.length,N)}%<small>Responded 已回覆</small></div>
-  <div class="ck" data-l="${kc(P,'Pending')}"><b>${P.length}</b>ยังไม่ตอบ ${pct(P.length,N)}%<small>Pending 未回覆</small></div>`;
+  let kp=`<div class="ck" data-l="${kc(R,'All employees')}"><b>${N}</b>員工數<small>Employees</small></div>
+  <div class="ck" data-l="${kc(ans,'Responded')}"><b>${ans.length}</b>已填寫 ${pct(ans.length,N)}%<small>Responded</small></div>
+  <div class="ck" data-l="${kc(P,'Pending')}"><b>${P.length}</b>未填寫 ${pct(P.length,N)}%<small>Pending</small></div>`;
   if(S.length===1){const d=S[0],w=R.filter(r=>cat(r,d)==='work'),o=R.filter(r=>cat(r,d)==='off');
-    kp+=`<div class="ck" data-l="${kc(w,DL(d)+' · Working')}"><b>${w.length}</b>ทำงาน ${pct(w.length,N)}%<small>Working ${DL(d)}</small></div><div class="ck" data-l="${kc(o,DL(d)+' · Not working')}"><b>${o.length}</b>ไม่ทำงาน ${pct(o.length,N)}%<small>Not working</small></div>`}
+    kp+=`<div class="ck" data-l="${kc(w,DL(d)+' · Working')}"><b>${w.length}</b>出勤 ${pct(w.length,N)}%<small>Working ${DL(d)}</small></div><div class="ck" data-l="${kc(o,DL(d)+' · Not working')}"><b>${o.length}</b>不出勤 ${pct(o.length,N)}%<small>Not working</small></div>`}
   const opt=(arr,v,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${E(x)}</option>`).join('');
   const shifts=uniq(roster.filter(r=>!F.sg||r.shiftGroup===F.sg).map(r=>r.shift));
-  $('#app').innerHTML=nav()+`<div class="hd"><div><h1>🌸 Holiday Attendance Dashboard · 假日出勤看板</h1><p>แบบสำรวจการเข้างาน 4–7 ธ.ค. 2569 · UNITECH PCB (Thailand)</p></div><p class="muted">🔄 อัปเดตอัตโนมัติทุก 30 วินาที · ล่าสุด <b id="upd">${updated}</b> <button class="g" id="rf">↻</button></p></div>
-  <div class="card"><div class="flt" style="margin-bottom:8px"><b>📅 วันที่:</b>${[['ALL','ทั้ง 4 วัน All']].concat(DAYS.map(x=>[x.d,x.l+' '+x.th])).map(([v,t])=>`<button class="${F.date===v?'on':'g'}" data-dt="${v}">${t}</button>`).join('')}</div>
-  <div class="flt"><label>แผนก Department<select id="f_dept">${opt(uniq(roster.map(r=>r.dept)),F.dept,'ทุกแผนก All')}</select></label>
-  <label>กลุ่มกะ Shift group<select id="f_sg">${opt(uniq(roster.map(r=>r.shiftGroup)),F.sg,'ทุกกลุ่ม All')}</select></label>
-  <label>กะ Shift<select id="f_shift">${opt(shifts,F.shift,'ทุกกะ All')}</select></label>
-  <label>DL / IDL<select id="f_dl">${opt(uniq(roster.map(r=>r.dlidl)),F.dl,'ทั้งหมด All')}</select></label>
-  <label>ประเภทพนักงาน Type<select id="f_et">${opt(uniq(roster.map(r=>r.empType)),F.et,'ทั้งหมด All')}</select></label>
-  <label>ค้นหา Search<input id="f_q" placeholder="ID / ชื่อ" value="${E(F.q)}"></label>
-  <label>&nbsp;<span><button class="g" id="clr">ล้างตัวกรอง</button><button id="ex">⬇ Export Excel</button></span></label></div></div>
+  $('#app').innerHTML=nav()+`<div class="hd"><div><h1>🌸 Holiday Attendance Dashboard · 假日出勤看板</h1><p>Holiday Attendance Survey 4–7 Dec 2026 · 12/4–12/7 假日出勤調查 · UNITECH PCB (Thailand)</p></div><p class="muted">🔄 Auto-refresh 30 s 每30秒自動更新 · Last 最後更新 <b id="upd">${updated}</b> <button class="g" id="rf">↻</button></p></div>
+  <div class="card"><div class="flt" style="margin-bottom:8px"><b>📅 Date 日期:</b>${[['ALL','All 4 days 全部']].concat(DAYS.map(x=>[x.d,x.zh+' '+x.l])).map(([v,t])=>`<button class="${F.date===v?'on':'g'}" data-dt="${v}">${t}</button>`).join('')}</div>
+  <div class="flt"><label>Department 部門<select id="f_dept">${opt(uniq(roster.map(r=>r.dept)),F.dept,'All 全部')}</select></label>
+  <label>Shift group 班別<select id="f_sg">${opt(uniq(roster.map(r=>r.shiftGroup)),F.sg,'All 全部')}</select></label>
+  <label>Shift 班別組<select id="f_shift">${opt(shifts,F.shift,'All 全部')}</select></label>
+  <label>DL / IDL 直接/間接<select id="f_dl">${opt(uniq(roster.map(r=>r.dlidl)),F.dl,'All 全部')}</select></label>
+  <label>Employee type 員工類別<select id="f_et">${opt(uniq(roster.map(r=>r.empType)),F.et,'All 全部')}</select></label>
+  <label>Search 查詢<input id="f_q" placeholder="ID / Name 姓名" value="${E(F.q)}"></label>
+  <label>&nbsp;<span><button class="g" id="clr">Clear 清除</button><button id="ex">⬇ Excel 匯出</button></span></label></div></div>
   <div class="kp">${kp}</div>
   <div class="tabs">${TABS.map(([k,a,b])=>`<button class="${k===tab?'on':'g'}" data-tb="${k}">${a}<br><small>${b}</small></button>`).join('')}</div>
-  <div class="card">${blocks.map(b=>b.html||`<h2>${E(b.t)} <small>${E(b.zh)}</small></h2>${b.note?`<p class="muted">${E(b.note)}</p>`:''}${tbl(b)}`).join('')}<p class="muted">💡 คลิกตัวเลขสีชมพูเพื่อดูรายชื่อพนักงาน · 點擊數字查看名單</p></div>`;
+  <div class="card">${blocks.map(b=>b.html||`<h2>${E(b.t)} <small>${E(b.zh)}</small></h2>${b.note?`<p class="muted">${E(b.note)}</p>`:''}${tbl(b)}`).join('')}<p class="muted">💡 Click a pink number to see the employee list · 點擊粉色數字查看名單</p></div>`;
   document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{F.date=b.dataset.dt;draw()});
   document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tab=b.dataset.tb;draw()});
   [['dept','f_dept'],['sg','f_sg'],['shift','f_shift'],['dl','f_dl'],['et','f_et']].forEach(([k,id])=>$('#'+id).onchange=e=>{F[k]=e.target.value;if(k==='sg')F.shift='';draw()});
@@ -251,7 +252,7 @@ function listRows(ids){const set=new Set(ids);return roster.filter(r=>set.has(r.
 const LH=['Emp. ID','Name 姓名','Department 部門','Section','Shift 班別','DL/IDL','Type',...DAYS.map(x=>x.l),'Last update','Remark'];
 function openList(i){
   const it=L[i];if(!it)return;mdTitle=it.title;mdRows=listRows(it.ids);
-  $('#mdt').textContent=`${it.title} — ${mdRows.length} คน`;
+  $('#mdt').textContent=`${it.title} — ${mdRows.length} 人`;
   $('#mdb').innerHTML=`<p class="muted">${LEG}</p>`+tbl({head:LH,rows:mdRows});$('#md').style.display='flex';
 }
 $('#mdc').onclick=()=>$('#md').style.display='none';
@@ -265,10 +266,10 @@ function aoa(x){ // expand % into separate column
   return [h,...x.rows.map(r=>{const o=[];r.forEach((c,j)=>{o.push(c&&typeof c==='object'?c.v:c);if(pc[j])o.push(c&&typeof c==='object'&&c.p!=null?c.p/100:'')});return o})];
 }
 function exportAll(){
-  if(typeof XLSX==='undefined'){alert('โหลดไลบรารี Excel ไม่สำเร็จ กรุณารีเฟรช');return}
+  if(typeof XLSX==='undefined'){alert('Excel library failed to load, please refresh 請重新整理');return}
   const wb=XLSX.utils.book_new(),add=(n,a,cols)=>{const ws=XLSX.utils.aoa_to_sheet(a);if(cols)ws['!cols']=cols;XLSX.utils.book_append_sheet(wb,ws,n.replace(/[\\\/?*\[\]:]/g,'-').slice(0,31))};
   // 1) All data (ทุกคน ไม่ขึ้นกับตัวกรอง)
-  const H=['Employee ID','Employee Name','Department Code','Department','Section','Position','Employee Type','DL / IDL','Shift Code','Shift','Shift Group',...DAYS.map(x=>x.l+' 2026'),'Leave Type (ประเภทการลา/หยุด)','Remark','Submission Status','First Submission','Submission Date / Time','Edit Count','Updated By'];
+  const H=['Employee ID','Employee Name','Department Code','Department','Section','Position','Employee Type','DL / IDL','Shift Code','Shift','Shift Group',...DAYS.map(x=>x.l+' 2026'),'Leave Type 假別','Remark','Submission Status','First Submission','Submission Date / Time','Edit Count','Updated By'];
   const all=roster.map(r=>{const x=resp[r.id];
     const lv=x?DAYS.filter(y=>LEAVE.includes(x.days[y.d])).map(y=>y.d.slice(8)+'/12 '+OPT[x.days[y.d]].zh).join('; '):'';
     return [r.id,r.name,r.deptCode,r.dept,r.section,r.position,r.empType,r.dlidl,r.shiftCode,r.shift,r.shiftGroup,...DAYS.map(y=>x?SL(x.days[y.d]):''),lv,x?x.remark:'',ST(x),x?x.first:'',x?x.last:'',x?x.edits:'',x?x.by:'']});
@@ -380,7 +381,7 @@ function respForm(id){
   if(!r){$('#rbox').innerHTML='<p class="msg e">ไม่พบรหัสนี้ในรายชื่อพนักงาน</p>';return}
   $('#rbox').innerHTML=`<p><b>${E(r.id)} · ${E(r.name)}</b> · ${E(r.dept)} · ${E(r.shift)} ${r.active==='N'?'<span class="pill">Inactive</span>':''}</p>
   <p class="muted">${x?`บันทึกครั้งแรก ${E(x.first)} · ล่าสุด ${E(x.last)} โดย ${E(x.by)} · แก้ไข ${x.edits} ครั้ง`:'ยังไม่ได้ตอบแบบสำรวจ'}</p>
-  <div class="grid">${DAYS.map(d=>`<label>${d.th}<select data-d="${d.d}"><option value="">— เลือก —</option>${Object.keys(OPT).map(k=>`<option value="${k}"${x&&x.days[d.d]===k?' selected':''}>${OL(k)}</option>`).join('')}</select></label>`).join('')}</div>
+  <div class="grid">${DAYS.map(d=>`<label>${d.th}<select data-d="${d.d}"><option value="">— เลือก —</option>${Object.keys(OPT).map(k=>`<option value="${k}"${x&&x.days[d.d]===k?' selected':''}>${OLT(k)}</option>`).join('')}</select></label>`).join('')}</div>
   <label class="muted">หมายเหตุ<textarea id="rrm" rows="2" style="width:100%">${E(x?x.remark:'')}</textarea></label>
   <div class="row"><button id="rsv">💾 บันทึก (โดย HR)</button>${x?'<button class="d" id="rdl">🗑 ลบคำตอบ</button>':''}</div>`;
   $('#rsv').onclick=async()=>{const days={};let miss=0;document.querySelectorAll('#rbox select[data-d]').forEach(s=>{days[s.dataset.d]=s.value;if(!s.value)miss=1});
